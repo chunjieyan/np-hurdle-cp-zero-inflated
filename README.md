@@ -4,7 +4,7 @@ Code, frozen live-API benchmark snapshots, experimental CSV outputs, LaTeX manus
 
 > **When Marginal Coverage Misses Rare Events: Neyman–Pearson Event-Conditional Conformal Prediction for Zero-Inflated Time Series**  
 > Chunjie Yan, Jingjing Fan  
-> *School of Information Engineering, Hebei University of Architecture, Zhangjiakou, Hebei, China*  
+> *School of Information Engineering, Hebei University of Architecture; Hebei Key Laboratory of Smart City Perception and Intelligent Computing, Zhangjiakou, 075000, Hebei, China*  
 > Submitted to *Neurocomputing*
 
 - **GitHub Repository:** https://github.com/chunjieyan/np-hurdle-cp-zero-inflated
