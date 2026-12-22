@@ -1,0 +1,95 @@
+\documentclass[final,3p]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\externaldocument{main}
+\journal{Neurocomputing}
+
+\geometry{a4paper,top=1.3cm,bottom=1.3cm,left=1.35cm,right=1.35cm,footskip=0.55cm}
+\linespread{0.95}\selectfont
+\setlength{\parskip}{1.2pt plus 0.4pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.85}
+\setlength{\floatsep}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1pt}
+\setlength{\intextsep}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{8}
+\newsavebox{\fitbox}
+\newcommand{\fitwide}[1]{\sbox{\fitbox}{#1}\ifdim\wd\fitbox>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calY}{\mathcal{Y}}
+\newcommand{\calI}{\mathcal{I}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Supplementary Material}\\[4pt]
+{\large When Marginal Coverage Misses Rare Events:\\
+Neyman--Pearson Event-Conditional Conformal Prediction for Zero-Inflated Time Series}\\[4pt]
+{\normalsize Chunjie Yan, Jingjing Fan}\\
+{\small School of Information Engineering, Hebei University of Architecture, Zhangjiakou, Hebei, China}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+
+\noindent This supplementary document contains Appendices~D and~E accompanying the main manuscript (\texttt{main.pdf}), preserving the exact table and figure numbering referenced therein (Tables~\ref{tab:horizon}--\ref{tab:env_equal} and Fig.~\ref{fig:usgs_hist}). Cross-references to Theorems, Propositions, Sections, and Tables~1--\ref{tab:neural_strata} point to the main manuscript.
+
+\appendix
+\setcounter{section}{3}
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\thefigure}{\Alph{section}.\arabic{figure}}
+\setcounter{table}{10}
+\setcounter{figure}{4}
+
+\section{Supporting Diagnostics and Data Sensitivity}
+\label{app:diag}
+Tables~\ref{tab:horizon}, \ref{tab:ablation_clock}, \ref{tab:rain_tplus}, \ref{tab:density_ablation}, \ref{tab:diag_hole_sigma}, and~\ref{tab:robust_m7} gather multi-horizon trajectories, step/buffer sensitivity, per-stratum active-step counts $T_+$, continuous density-family ablations, implementation and PIT/CRPS calibration diagnostics, and data-threshold / sampling checks.
+
+\input{tables/tab6_horizon.tex}
+\input{tables/tab7_ablation_clock.tex}
+\input{tables/tab_rain_tplus.tex}
+\input{tables/tab8_density_ablation.tex}
+\input{tables/tab_diag_hole_sigma.tex}
+\input{tables/tab_robust_m7.tex}
+
+\section{Global Check, Surprise Audit, Modeling Ablations, and Equal-Output Controls}
+\label{app:rev3}
+Tables~\ref{tab:global_ref}, \ref{tab:m2_surprise}, \ref{tab:m4_m7}, and~\ref{tab:r3_grunb} report the supplementary global unstratified check (GBDT with dense-grid paired bootstrap CIs), the matched-$0.900$ surprise-event audit, the \textsc{Li2026-Opt-LogCQR} $r^*$ / fold-splitting audit alongside exploratory batch-scaled \textsc{EC-ACI-Event}, the discrete $k_{\mathrm{exact}}$ and 3-seed native PyTorch \textsc{GRU-NB} ablations, nominal $\alpha=0.10$ deployment and untruncated static checks (Table~\ref{tab:rev6_n5_n6}), and the symmetric equal-output $[0, U]$ envelope / one-sided baseline comparison across \textsc{RainDaily} (all three backbones) and simulated daytime \textsc{SolarHourly} (Table~\ref{tab:env_equal}). Fig.~\ref{fig:usgs_hist} visualizes the dense-grid \textsc{USGSQuakes} cluster bootstrap distributions.
+
+\input{tables/tab_global_ref.tex}
+\input{tables/tab_m2_surprise.tex}
+\input{tables/tab_m4_m7.tex}
+\input{tables/tab_r3_grunb.tex}
+\input{tables/tab_rev6_n5_n6.tex}
+\input{tables/tab_rev7_env_baselines.tex}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figs/fig5_usgs_bootstrap_hist.pdf}
+    \caption{Dense-grid cluster bootstrap distributions ($B=1{,}000$, 3-seed GBDT, step $0.005$) on \textsc{USGSQuakes}: (a)~unstratified global \textsc{NP-Hurdle-$W_0$-Env} minus \textsc{TwoStage-Naive-Half} (95\% CI $[-0.447, -0.109]$ on the step-$0.005$ grid; a coarser step-$0.01$ grid yields $[-0.757, -0.097]$); (b)~stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} minus \textsc{TwoStage-Naive-Half} (all $10$ unbracketed draws lie in $[+0.176, +0.273]$; bracketed-only 95\% CI $[-0.048, +0.291]$ vs.\ all-draws $[-0.044, +0.291]$, with $32/990$ negative draws).}
+    \label{fig:usgs_hist}
+\end{figure}
+
+\end{document}

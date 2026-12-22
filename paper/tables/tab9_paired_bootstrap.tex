@@ -1,0 +1,47 @@
+\begin{table}[!htbp]
+\centering
+\caption{Three-seed paired matched-coverage ($\mathrm{Cov}_+ = 0.900$, re-interpolated inside every resample, $B = 1{,}000$; GBDT) confidence intervals on a \emph{dense} $\alpha$ grid (step $0.005$ across $[0.02, 0.15]$ plus $0.005, 0.01, 0.015$ for baselines; step $0.01$ across $[0.02, 0.25]$ for \textsc{NP} methods) for primary \emph{stratified} \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} minus each stratified baseline under series-level cluster and moving time-block bootstraps ($3$ mo / $14$ d / $24$ h). Negative values favor \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}. Using the \emph{cluster} 95\% CI criterion across the $29$ strictly bracketed comparisons (excluding \textsc{SolarHourly} \textsc{PureDensity-}$\pi_0$$^*$), $24$ strictly favor \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}, $2$ span zero (indistinguishable), and $3$ strictly favor the baseline. On \textsc{USGSQuakes} vs.\ stratified \textsc{TwoStage-Naive-Half}, the dense-grid cluster 95\% CI is $[-0.044, +0.291]$ (block $[+0.189, +0.252]$; br.\ frac.\ $0.990$). $^{\dagger}$Daytime-only simulated PV. $^*$Baseline did not bracket $0.900$.}
+\label{tab:paired_boot}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Stratified Baseline & $W_{\mathrm{Zero}}$ (Ours vs.\ Base) & Cluster $\Delta W_{\mathrm{Zero}}$ [95\% CI] & Block 95\% CI & Br.\ frac. \\
+\midrule
+\multirow{6}{*}{CarParts} & PosOnly-$\pi_0$-SplitCP & 2.557 vs.\ 3.593 & -1.036 [-1.155, -0.941] & [-1.084, -0.951] & 1.000 \\
+ & PosOnly-$\pi_0$-LogCQR & 2.557 vs.\ 2.972 & -0.415 [-0.473, -0.340] & [-0.458, -0.336] & 1.000 \\
+ & Li2026-Opt-Abs & 2.557 vs.\ 3.121 & -0.563 [-0.702, -0.482] & [-0.663, -0.462] & 1.000 \\
+ & Li2026-Opt-LogCQR & 2.557 vs.\ 2.760 & -0.202 [-0.275, -0.128] & [-0.317, -0.102] & 1.000 \\
+ & TwoStage-Naive-Half & 2.557 vs.\ 3.499 & -0.941 [-1.258, -0.676] & [-1.330, -0.469] & 1.000 \\
+ & PureDensity-$\pi_0$ & 2.557 vs.\ 2.473 & +0.084 [+0.016, +0.157] & [+0.010, +0.169] & 1.000 \\
+\midrule
+\multirow{6}{*}{M5} & PosOnly-$\pi_0$-SplitCP & 1.766 vs.\ 2.852 & -1.086 [-1.171, -1.008] & [-1.125, -1.052] & 1.000 \\
+ & PosOnly-$\pi_0$-LogCQR & 1.766 vs.\ 2.400 & -0.634 [-0.655, -0.615] & [-0.654, -0.613] & 1.000 \\
+ & Li2026-Opt-Abs & 1.766 vs.\ 2.737 & -0.971 [-1.068, -0.779] & [-1.001, -0.928] & 1.000 \\
+ & Li2026-Opt-LogCQR & 1.766 vs.\ 1.711 & +0.055 [+0.031, +0.076] & [+0.031, +0.079] & 1.000 \\
+ & TwoStage-Naive-Half & 1.766 vs.\ 1.761 & +0.005 [-0.030, +0.037] & [-0.011, +0.018] & 1.000 \\
+ & PureDensity-$\pi_0$ & 1.766 vs.\ 2.353 & -0.587 [-0.683, -0.499] & [-0.636, -0.549] & 1.000 \\
+\midrule
+\multirow{6}{*}{USGSQuakes} & PosOnly-$\pi_0$-SplitCP & 1.362 vs.\ 2.069 & -0.707 [-0.781, -0.644] & [-0.746, -0.677] & 1.000 \\
+ & PosOnly-$\pi_0$-LogCQR & 1.362 vs.\ 1.686 & -0.324 [-0.425, -0.252] & [-0.360, -0.301] & 1.000 \\
+ & Li2026-Opt-Abs & 1.362 vs.\ 1.738 & -0.376 [-0.461, -0.298] & [-0.418, -0.346] & 1.000 \\
+ & Li2026-Opt-LogCQR & 1.362 vs.\ 1.145 & +0.217 [+0.161, +0.309] & [+0.175, +0.253] & 0.999 \\
+ & TwoStage-Naive-Half & 1.362 vs.\ 1.141 & +0.222 [-0.044, +0.291] & [+0.189, +0.252] & 0.990 \\
+ & PureDensity-$\pi_0$ & 1.362 vs.\ 1.576 & -0.214 [-0.307, -0.125] & [-0.263, -0.180] & 1.000 \\
+\midrule
+\multirow{6}{*}{RainDaily} & PosOnly-$\pi_0$-SplitCP & 5.434 vs.\ 9.950 & -4.516 [-5.229, -3.868] & [-4.861, -4.197] & 1.000 \\
+ & PosOnly-$\pi_0$-LogCQR & 5.434 vs.\ 6.293 & -0.859 [-1.065, -0.628] & [-0.977, -0.703] & 1.000 \\
+ & Li2026-Opt-Abs & 5.434 vs.\ 9.278 & -3.844 [-4.590, -3.219] & [-4.183, -3.536] & 1.000 \\
+ & Li2026-Opt-LogCQR & 5.434 vs.\ 8.829 & -3.395 [-3.772, -2.996] & [-3.622, -3.086] & 1.000 \\
+ & TwoStage-Naive-Half & 5.434 vs.\ 8.759 & -3.325 [-3.782, -2.889] & [-3.589, -3.044] & 1.000 \\
+ & PureDensity-$\pi_0$ & 5.434 vs.\ 7.097 & -1.663 [-1.892, -1.444] & [-1.763, -1.513] & 1.000 \\
+\midrule
+\multirow{6}{*}{SolarHourly$^{\dagger}$} & PosOnly-$\pi_0$-SplitCP & 0.046 vs.\ 4.826 & -4.780 [-5.277, -4.366] & [-5.104, -4.440] & 1.000 \\
+ & PosOnly-$\pi_0$-LogCQR & 0.046 vs.\ 0.916 & -0.871 [-0.890, -0.849] & [-0.903, -0.820] & 1.000 \\
+ & Li2026-Opt-Abs & 0.046 vs.\ 0.299 & -0.253 [-0.273, -0.234] & [-0.356, -0.158] & 1.000 \\
+ & Li2026-Opt-LogCQR & 0.046 vs.\ 0.339 & -0.294 [-0.319, -0.269] & [-0.420, -0.172] & 1.000 \\
+ & TwoStage-Naive-Half & 0.046 vs.\ 0.278 & -0.232 [-0.248, -0.215] & [-0.359, -0.137] & 1.000 \\
+ & PureDensity-$\pi_0$$^*$ & 0.046 vs.\ 0.336 & -0.291 [-0.308, -0.276] & [-0.301, -0.275] & 0.000 \\
+\bottomrule
+\end{tabular}}
+\end{table}

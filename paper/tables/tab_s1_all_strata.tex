@@ -1,0 +1,73 @@
+\begin{table}[!htbp]
+\centering
+\caption[Full stratum-by-stratum coverage (GBDT)]{\scriptsize Full stratum-by-stratum $\mathrm{Cov}_+$ across all five observable $\hat{\pi}_0$ bins (GBDT, 3-seed mean, $\alpha = 0.10$, target $0.900$). Every stratum has $n_{\mathrm{cal},1} \ge 255$ and $n_{\mathrm{cal},2} \ge 235$ positive events (\textbf{zero} global-pool fallbacks triggered). \emph{Single-seed} Wilson 95\% binomial CIs (computed using per-seed $n_+$, avoiding triple-counting the same test observations across seeds) are shown in brackets for extreme-bin dips $<0.85$: \textsc{Li2026-Opt-LogCQR} on \textsc{RainDaily} $[0.9,1.0]$ ($0.654\,[0.608,0.698]$, $n_+=426$; seasonal rate drop $\mathrm{Cal}_1=0.048 \to \mathrm{Cal}_2=0.032$) and \textsc{TwoStage-Naive-Half} on \textsc{CarParts} $[0,0.3)$ ($0.686\,[0.636,0.732]$, $n_+=355$; $\mathrm{Cal}_1=0.664 \to \mathrm{Cal}_2=0.616$) both reflect genuine calibration-to-test shift impacting hard Stage-1 probability gating. On \textsc{SolarHourly} (single bin $[0.3,0.6)$), exact unclipped \textsc{EC-ACI-Exact (Set)} achieves $0.895$ (Table~\ref{tab:online_ec}) vs.\ $0.778$ for \textsc{Stab}. For primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} itself, \textsc{CarParts} $[0.3,0.6)$ also falls below $0.90$ ($0.874\,[0.860,0.887]$, $n_+=2{,}205$), mirroring \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} ($0.885$) due to temporal drift; \textsc{M5} $[0,0.3)$ ($0.897\,[0.894,0.900]$) and \textsc{USGSQuakes} $[0.3,0.6)$ ($0.892\,[0.883,0.900]$) sit at the boundary, and online \textsc{EC-ACI-Stab (Env)} pulls all \textsc{CarParts}/\textsc{M5}/\textsc{USGSQuakes} strata to $0.893$--$0.933$.\par}
+\label{tab:all_strata}
+\scriptsize
+\setlength{\tabcolsep}{5.5pt}
+\setlength{\aboverulesep}{0.5pt}
+\setlength{\belowrulesep}{0.5pt}
+\setlength{\abovecaptionskip}{1pt}
+\setlength{\belowcaptionskip}{1pt}
+\renewcommand{\arraystretch}{0.66}
+\scalebox{0.85}{%
+\begin{tabular}{llccccc}
+\toprule
+Dataset & Method & $[0,0.3)$ & $[0.3,0.6)$ & $[0.6,0.8)$ & $[0.8,0.9)$ & $[0.9,1.0]$ \\
+\midrule
+\multirow{10}{*}{CarParts} & SplitCP-1S (marg.) & 0.922 & 0.834 & 0.805 & 0.751 & 0.495 \\
+ & PosOnly-$\pi_0$-SplitCP & 0.901 & 0.904 & 0.907 & 0.899 & 0.883 \\
+ & PosOnly-$\pi_0$-LogCQR & 0.900 & 0.885 & 0.904 & 0.898 & 0.924 \\
+ & Li2026-Opt-Abs (3-seed) & 0.904 & 0.914 & 0.908 & 0.875 & 0.894 \\
+ & Li2026-Opt-LogCQR (3-seed) & 0.867 & 0.886 & 0.912 & 0.891 & 0.934 \\
+ & TwoStage-Naive-Half & 0.686 [0.64,0.73] & 0.851 & 0.891 & 0.894 & 0.874 \\
+ & NP-Hurdle-$W_0$-Env (global) & 0.974 & 0.941 & 0.895 & 0.858 & 0.844 \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.879 & 0.874 & 0.908 & 0.923 & 0.931 \\
+ & NP-$\pi_0$-EC-ACI-Stab (Env) & 0.893 & 0.910 & 0.916 & 0.923 & 0.933 \\
+ & \textit{Test $n_+$ per seed (fallback=0)} & 355 & 2,205 & 2,227 & 1,642 & 905 \\
+\midrule
+\multirow{10}{*}{M5} & SplitCP-1S (marg.) & 0.882 & 0.821 & 0.679 & 0.469 & 0.261 \\
+ & PosOnly-$\pi_0$-SplitCP & 0.905 & 0.905 & 0.887 & 0.878 & 0.861 \\
+ & PosOnly-$\pi_0$-LogCQR & 0.898 & 0.905 & 0.904 & 0.914 & 0.929 \\
+ & Li2026-Opt-Abs (3-seed) & 0.892 & 0.903 & 0.885 & 0.882 & 0.838 [0.83,0.85] \\
+ & Li2026-Opt-LogCQR (3-seed) & 0.900 & 0.898 & 0.907 & 0.919 & 0.925 \\
+ & TwoStage-Naive-Half & 0.877 & 0.903 & 0.904 & 0.915 & 0.923 \\
+ & NP-Hurdle-$W_0$-Env (global) & 0.953 & 0.932 & 0.872 & 0.807 & 0.690 \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.897 & 0.908 & 0.908 & 0.909 & 0.929 \\
+ & NP-$\pi_0$-EC-ACI-Stab (Env) & 0.909 & 0.904 & 0.902 & 0.901 & 0.901 \\
+ & \textit{Test $n_+$ per seed (fallback=0)} & 42,780 & 31,551 & 19,259 & 12,202 & 6,602 \\
+\midrule
+\multirow{10}{*}{USGSQuakes} & SplitCP-1S (marg.) & 0.864 & 0.778 & 0.663 & 0.353 & 0.019 \\
+ & PosOnly-$\pi_0$-SplitCP & 0.884 & 0.875 & 0.890 & 0.898 & 0.903 \\
+ & PosOnly-$\pi_0$-LogCQR & 0.892 & 0.889 & 0.893 & 0.948 & 0.914 \\
+ & Li2026-Opt-Abs (3-seed) & 0.870 & 0.888 & 0.888 & 0.902 & 0.902 \\
+ & Li2026-Opt-LogCQR (3-seed) & 0.876 & 0.914 & 0.917 & 0.890 & 0.922 \\
+ & TwoStage-Naive-Half & 0.890 & 0.911 & 0.895 & 0.887 & 0.917 \\
+ & NP-Hurdle-$W_0$-Env (global) & 0.969 & 0.959 & 0.946 & 0.880 & 0.726 \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.897 & 0.892 & 0.896 & 0.893 & 0.910 \\
+ & NP-$\pi_0$-EC-ACI-Stab (Env) & 0.904 & 0.903 & 0.907 & 0.906 & 0.902 \\
+ & \textit{Test $n_+$ per seed (fallback=0)} & 2,937 & 5,098 & 3,687 & 1,888 & 3,701 \\
+\midrule
+\multirow{10}{*}{RainDaily} & SplitCP-1S (marg.) & 0.850 & 0.802 & 0.646 & 0.391 & 0.207 \\
+ & PosOnly-$\pi_0$-SplitCP & 0.872 & 0.893 & 0.898 & 0.906 & 0.912 \\
+ & PosOnly-$\pi_0$-LogCQR & 0.835 & 0.900 & 0.909 & 0.909 & 0.898 \\
+ & Li2026-Opt-Abs (3-seed) & 0.885 & 0.898 & 0.889 & 0.906 & 0.841 [0.80,0.87] \\
+ & Li2026-Opt-LogCQR (3-seed) & 0.891 & 0.902 & 0.867 & 0.856 & 0.654 [0.61,0.70] \\
+ & TwoStage-Naive-Half & 0.890 & 0.906 & 0.908 & 0.918 & 0.864 \\
+ & NP-Hurdle-$W_0$-Env (global) & 0.928 & 0.900 & 0.877 & 0.825 & 0.836 \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.905 & 0.899 & 0.903 & 0.891 & 0.887 \\
+ & NP-$\pi_0$-EC-ACI-Stab (Env) & 0.901 & 0.899 & 0.896 & 0.887 & 0.879 \\
+ & \textit{Test $n_+$ per seed (fallback=0)} & 10,718 & 16,740 & 6,376 & 2,420 & 426 \\
+\midrule
+\multirow{10}{*}{SolarHourly} & SplitCP-1S (marg.) & --- & 0.732 & --- & --- & --- \\
+ & PosOnly-$\pi_0$-SplitCP & --- & 0.898 & --- & --- & --- \\
+ & PosOnly-$\pi_0$-LogCQR & --- & 0.922 & --- & --- & --- \\
+ & Li2026-Opt-Abs (3-seed) & --- & 0.940 & --- & --- & --- \\
+ & Li2026-Opt-LogCQR (3-seed) & --- & 0.922 & --- & --- & --- \\
+ & TwoStage-Naive-Half & --- & 0.921 & --- & --- & --- \\
+ & NP-Hurdle-$W_0$-Env (global) & --- & 0.945 & --- & --- & --- \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & --- & 0.945 & --- & --- & --- \\
+ & NP-$\pi_0$-EC-ACI-Stab (Env) & --- & 0.906 & --- & --- & --- \\
+ & \textit{Test $n_+$ per seed (fallback=0)} & --- & 61,496 & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}

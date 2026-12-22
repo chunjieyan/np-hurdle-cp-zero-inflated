@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\caption{Taxonomy of all evaluated conformal methods. \textit{Suffix legend:} ``1S'' = one-sided marginal upper bound $[0, \max(0,\hat{\mu}+q)]$; ``$\pi_0$'' = stratified by observable $\mathrm{Train}+\mathrm{Cal}$ zero-rate bin; ``Env'' = convex operational envelope $[0, \sup C_+]$ (designated primary output; all online \textsc{Env} methods use direct envelope feedback $Y \le U_t$); ``Set'' = raw acceptance set (with $\tau_0$ zero-atom gate); ``Opt'' = single-budget two-fold threshold selection; ``Naive-Half'' = Bonferroni $\alpha/2$ split; ``Exact'' = unclipped/untruncated online update (Prop.~\ref{prop:ec-aci}); ``Stab'' = stabilized online update ($\hat{Q}_{0.005}$ floor and $3.5\hat{\sigma}$ cap); ``Event'' = per-event online update (with batch-size scaling $\gamma_0/|\mathcal{P}_t|$ or $\gamma_0/\sqrt{|\mathcal{P}_t|}$). \textsc{NP-$\hat{p}$-Mondrian-Env} computes quintile edges globally on positive calibration events $\{Y_{\mathrm{cal}} > 0\}$ (not stacked with $\hat{\pi}_0$).}
+\label{tab:methods}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llcccccl}
+\toprule
+Method & Target & Nonconformity / Score & Weight $w(\hat{p})$ & Stratification & Clock & Output & Source / Basis \\
+\midrule
+\textsc{SplitCP-1S} & Marginal & $Y - \hat{\mu}$ (1S) & --- & Per-series & Static & $[0,U]$ & \citet{vovk2005algorithmic,lei2018distribution} \\
+\textsc{AgACI-1S} & Marginal & $Y - \hat{\mu}$ (1S) & --- & Per-series & Calendar & $[0,U]$ & \citet{zaffran2022adaptive} \\
+\textsc{Mondrian-}$\pi_0$-\textsc{CQR / LogCQR} & Marginal & CQR (raw / $\log(1{+}y)$) & --- & $\hat{\pi}_0$ bins & Static & $[L,U]$ & \citet{romano2019conformalized,vovk2012conditional} \\
+\midrule
+\textsc{PosOnly-}$\pi_0$-\textsc{SplitCP} & $\mathrm{Cov}_+ | b$ & $|Y - \hat{\mu}|$ on $Y>0$ & --- & $\hat{\pi}_0$ bins & Static & Set & Label-cond.\ \citep{vovk2012conditional} \\
+\textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} & $\mathrm{Cov}_+ | b$ & LogCQR on $Y>0$ & --- & $\hat{\pi}_0$ bins & Static & Set & Label-cond.\ \citep{vovk2012conditional,romano2019conformalized} \\
+\textsc{Li2026-Opt-Abs / -LogCQR} & $\mathrm{Cov}_+ | b$ & $|Y{-}\hat{\mu}_+|$ / LogCQR (2-fold) & Gate $\hat{p}{\ge}\tau_r$ & $\hat{\pi}_0$ bins & Static & Set & Single-budget \citet{li2026classification} \\
+\textsc{TwoStage-Naive-Half} & $\mathrm{Cov}_+ | b$ & LogCQR ($\alpha_1{=}\alpha_2{=}\alpha/2$) & Gate $\hat{p}{\ge}\tau$ & $\hat{\pi}_0$ bins & Static & Set & Naive Bonferroni split \\
+\textsc{PureDensity-}$\pi_0$ & $\mathrm{Cov}_+ | b$ & $w \cdot \hat{f}_+(y \mid x)$ & $1$ & $\hat{\pi}_0$ bins & Static & Set & Ablation (no $\hat{p}$) \\
+\midrule
+\textbf{\textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}} & $\mathrm{Cov}_+ | b$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & $\hat{\pi}_0$ bins & Static & Env & Primary; Thm.~\ref{thm:np}(a--c) \\
+\textsc{NP-Hurdle-$W_0$-Env / -Set} & Global $\mathrm{Cov}_+$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & None & Static & Env / Set & Global ref.; Thm.~\ref{thm:np}(a--c) \\
+\textsc{NP-$\hat{p}$-Mondrian-Env} & $\mathrm{Cov}_+ | \hat{p}\text{-bin}$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & Global $\hat{p}$ quint. & Static & Env & Surprise-event audit \\
+\textsc{EC-ACI-Exact / -Stab} & Step $\mathrm{Cov}_+ | b$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & $\hat{\pi}_0$ bins & Event step & Set / Env & Prop.~\ref{prop:ec-aci} / Rem.~\ref{rem:clip} \\
+\textsc{EC-ACI-Event (scaled)} & Event $\mathrm{Cov}_+ | b$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & $\hat{\pi}_0$ bins & Per-event & Set / Env & $\gamma_0/|\mathcal{P}_t|$ or $\gamma_0/\sqrt{|\mathcal{P}_t|}$ \\
+\textsc{EC-DtACI-Exact} & Step $\mathrm{Cov}_+ | b$ & $w \cdot \hat{f}_+(y \mid x)$ & $\hat{p}/(1{-}\hat{p})$ & $\hat{\pi}_0$ bins & Event step & Set / Env & Adapt.\ of \citet{gibbs2024conformal} \\
+\textsc{EC-PID-Exact} & Step $\mathrm{Cov}_+ | b$ & $-\ln(w\cdot\hat{f}_+)$ & $\hat{p}/(1{-}\hat{p})$ & $\hat{\pi}_0$ bins & Event step & Set / Env & Adapt.\ of \citet{angelopoulos2023pid} \\
+\bottomrule
+\end{tabular}}
+\end{table}

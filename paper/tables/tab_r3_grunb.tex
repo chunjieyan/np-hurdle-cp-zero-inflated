@@ -1,0 +1,29 @@
+\begin{table}[!htbp]
+\centering
+\caption{Discrete modeling ablations at matched $\mathrm{Cov}_+ = 0.900$ ($W_{\mathrm{Zero}}$). Left: varying exact-PMF cutoff $k_{\mathrm{exact}}$ in \textsc{GBDT} \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} (seed~42) changes $W_{\mathrm{Zero}}$ by $<1\%$ ($1.773/1.767/1.752$ on \textsc{M5}; $1.361/1.375/1.367$ on \textsc{USGSQuakes}), confirming $k_{\mathrm{exact}}=12$ is not the bottleneck vs.\ \textsc{Li2026-Opt-LogCQR} ($1.680$ / $1.097$ at seed~42). Right: 3-seed native probabilistic PyTorch \textsc{GRU-NB} (autoregressive Negative Binomial likelihood, no separate hurdle head or $k_{\mathrm{exact}}$ cutoff; \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} and \textsc{Li2026-Opt-LogCQR} use exact truncated-NB positive conditional quantiles; mean$\pm$std shown for the two top competitors). On \textsc{M5}, \textsc{Li2026-Opt-LogCQR} leads ($1.729\pm 0.043$ vs.\ $1.852\pm 0.005$); on \textsc{USGSQuakes}, \textsc{NP-}$\pi_0$-\textsc{Env} and \textsc{Li2026-Opt-LogCQR} are \emph{comparable} ($1.342\pm 0.006$ vs.\ $1.366\pm 0.183$; difference $0.024$ lies well within seed variability, so neither cell is bolded, though \textsc{NP} shows $\approx 30\times$ lower seed std). $^*$\textsc{USGSQuakes} \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} remains strictly flat at $\mathrm{Cov}_+ = 0.964$ ($W_{\mathrm{Zero}} = 1.531$) even when extending $\alpha_{\mathrm{nom}}$ to $0.35$ due to discrete quantile ties at $y=1$. On \textsc{M5}, it stays flat at $\mathrm{Cov}_+ = 0.961$ through $\alpha_{\mathrm{nom}} = 0.22$ and drops across $0.900$ to $0.887$ at $\alpha_{\mathrm{nom}} = 0.25$ with unchanged $W_{\mathrm{Zero}} = 2.319$ (a $\approx 10^{-8}$ margin shift crosses the integer atom $y=1$, before dropping to $0.866 / 2.189$ at $0.30$ and $0.847 / 2.122$ at $0.35$).}
+\label{tab:r3_grunb}
+\footnotesize
+\resizebox{0.31\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Dataset & $k_{\mathrm{exact}}$ & NP-$\pi_0$-Env & $\mathrm{FAR}_{\mathrm{Zero}}$ \\
+\midrule
+M5 & 6 & 1.773 & 0.87 \\
+M5 & 12 & 1.767 & 0.87 \\
+M5 & 24 & 1.752 & 0.87 \\
+USGSQuakes & 6 & 1.361 & 1.00 \\
+USGSQuakes & 12 & 1.375 & 1.00 \\
+USGSQuakes & 16 & 1.367 & 1.00 \\
+\bottomrule
+\end{tabular}}
+\quad
+\resizebox{0.66\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Dataset & AUC & Pos.-SplitCP & Pos.-LogCQR & Li2026-Opt-LogCQR & PureDensity-$\pi_0$ & NP-$\pi_0$-Env & Global ref. \\
+\midrule
+M5 & 0.851 & 2.852 & 2.319 & \textbf{1.729$\pm$0.043} & 2.258 & 1.852$\pm$0.005 & 1.574 \\
+USGSQuakes & 0.847 & 2.081 & 1.531$^*$ & 1.366$\pm$0.183 & 1.607 & 1.342$\pm$0.006 & 1.066 \\
+\bottomrule
+\end{tabular}}
+\end{table}

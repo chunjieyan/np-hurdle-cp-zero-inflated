@@ -1,0 +1,26 @@
+\begin{table}[!htbp]
+\centering
+\caption{Per-stratum active-step diagnostics ($T_+$, Proposition~\ref{prop:ec-aci} bound $(1+\gamma)/(\gamma T_+)$ at $\gamma=0.05$, event-weighted $\mathrm{Cov}_+$, and step-mean $\mathrm{Cov}_+$) on \textsc{RainDaily} and \textsc{SolarHourly-Set} (GBDT, seed~42, $\alpha=0.10$, $B=500$).}
+\label{tab:rain_tplus}
+\footnotesize
+\fitwide{%
+\begin{tabular}{lllccccc}
+\toprule
+Dataset & Variant & Stratum $\hat{\pi}_0$ & $n_+$ & $T_+$ & $(1+\gamma)/(\gamma T_+)$ & Event $\mathrm{Cov}_+$ & Step $\mathrm{Cov}_+$ \\
+\midrule
+RainDaily & EC-ACI-Exact & [0,0.3) & 10,718 & 640 & 0.033 & 0.900 & 0.900 \\
+RainDaily & EC-ACI-Exact & [0.3,0.6) & 16,740 & 640 & 0.033 & 0.899 & 0.900 \\
+RainDaily & EC-ACI-Exact & [0.6,0.8) & 6,376 & 640 & 0.033 & 0.896 & 0.901 \\
+RainDaily & EC-ACI-Exact & [0.8,0.9) & 2,420 & 564 & 0.037 & 0.888 & 0.901 \\
+RainDaily & EC-ACI-Exact & [0.9,1.0] & 426 & 243 & 0.086 & 0.880 & 0.901 \\
+RainDaily & EC-ACI-Stab & [0,0.3) & 10,718 & 640 & 0.033 & 0.899 & 0.898 \\
+RainDaily & EC-ACI-Stab & [0.3,0.6) & 16,740 & 640 & 0.033 & 0.898 & 0.900 \\
+RainDaily & EC-ACI-Stab & [0.6,0.8) & 6,376 & 640 & 0.033 & 0.895 & 0.900 \\
+RainDaily & EC-ACI-Stab & [0.8,0.9) & 2,420 & 564 & 0.037 & 0.879 & 0.895 \\
+RainDaily & EC-ACI-Stab & [0.9,1.0] & 426 & 243 & 0.086 & 0.873 & 0.897 \\
+\midrule
+SolarHourly-Set & EC-ACI-Exact & [0.3,0.6) & 61,496 & 513 & 0.041 & 0.895 & 0.899 \\
+SolarHourly-Set & EC-ACI-Stab & [0.3,0.6) & 61,496 & 513 & 0.041 & 0.778 & 0.752 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Implementation and base-density calibration diagnostics (GBDT, seed~42, $\alpha = 0.10$): continuous $\hat{\sigma}$ quantiles, theoretical $u^*$-centered mass at $p_{95}$, empirical fraction of test positives outside $[u^*-3.5\hat{\sigma},\,u^*+3.5\hat{\sigma}]$, LogNormal positive-event PIT mean/std (and \% outside $[0.05,0.95]$; ideal uniform: $0.50/0.29$, $10.0\%$), positive-event CRPS, discrete internal hole rate of \textsc{NP-Hurdle-$W_0$-Set}, and zero-day coverage under $\tau_0$.}
+\label{tab:diag_hole_sigma}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llccccccc}
+\toprule
+Dataset & Support & $\hat{\sigma}$ ($p_{50}/p_{95}/\max$) & Mass@$p_{95}$ & Out$3.5\hat{\sigma}$\% & PIT $\mu/\sigma$ (out90) & $\mathrm{CRPS}_+$ & Hole\% & $\mathrm{Cov}_0(\tau_0)$ \\
+\midrule
+CarParts & Discrete & --- & --- & --- & --- & --- & 5.48\% & 0.9927 \\
+M5 & Discrete & --- & --- & --- & --- & --- & 4.40\% & 0.9889 \\
+USGSQuakes & Discrete & --- & --- & --- & --- & --- & 1.38\% & 0.9895 \\
+SolarHourly & Continuous & 0.13/0.34/0.70 & 99.91\% & 21.62\% & 0.49/0.40 (49.0\%) & 1.83 & 0.00\% & 0.9901 \\
+RainDaily & Continuous & 0.82/0.91/1.01 & 99.51\% & 7.91\% & 0.51/0.39 (42.3\%) & 3.69 & 0.00\% & 0.9891 \\
+\bottomrule
+\end{tabular}}
+\end{table}

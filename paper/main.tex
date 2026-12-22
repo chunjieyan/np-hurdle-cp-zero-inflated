@@ -1,0 +1,570 @@
+\documentclass[final,3p]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\externaldocument{supplementary}
+
+\geometry{a4paper,top=1.3cm,bottom=1.3cm,left=1.35cm,right=1.35cm,footskip=0.55cm}
+\linespread{0.95}\selectfont
+\setlength{\parskip}{1.0pt plus 0.4pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.86}
+\setlist{nosep,leftmargin=1.5em,topsep=1.5pt,partopsep=0pt,parsep=0pt}
+\setlength{\floatsep}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1pt}
+\setlength{\intextsep}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\bibsep}{0pt plus 0.2ex}
+\renewcommand{\topfraction}{0.96}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.03}
+\renewcommand{\floatpagefraction}{0.72}
+\setcounter{topnumber}{6}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{10}
+\newsavebox{\fitbox}
+\newcommand{\fitwide}[1]{\sbox{\fitbox}{#1}\ifdim\wd\fitbox>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.3ex \@plus -.4ex \@minus -.2ex}{0.7ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.0ex \@plus -.3ex \@minus -.2ex}{0.5ex \@plus .15ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{0.6ex \@plus .2ex \@minus .1ex}{-0.6em}{\normalfont\itshape}}
+\makeatother
+
+\biboptions{numbers,sort&compress}
+\journal{Neurocomputing}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{observation}{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calY}{\mathcal{Y}}
+\newcommand{\calI}{\mathcal{I}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{When Marginal Coverage Misses Rare Events:\\
+Neyman--Pearson Event-Conditional Conformal Prediction for\\
+Zero-Inflated Time Series}
+
+\author[aff1]{Chunjie Yan\fnref{orcid1}}
+\ead{ycj2026229265@hebiace.edu.cn}
+
+\author[aff1]{Jingjing Fan\corref{cor1}\fnref{orcid2}}
+\ead{fjj1960@hebiace.edu.cn}
+
+\cortext[cor1]{Corresponding author.}
+\fntext[orcid1]{ORCID: \url{https://orcid.org/0009-0008-8057-7788}}
+\fntext[orcid2]{ORCID: \url{https://orcid.org/0009-0003-4125-1375}}
+
+\affiliation[aff1]{organization={School of Information Engineering, Hebei University of Architecture},
+            city={Zhangjiakou},
+            state={Hebei},
+            country={China}}
+
+\begin{abstract}
+Conformal prediction guarantees marginal coverage, but in zero-inflated and intermittent time series operational risk concentrates on rare non-zero events.
+We show that marginal validity permits severe under-coverage of positive events when the zero rate is high, and that additive conformalized quantile regression outputs zero adjustment once score mass at zero exceeds $1-\alpha$.
+We propose \textsc{NP-Hurdle-CP}, pairing a hurdle forecaster with a Neyman--Pearson score---occurrence odds times positive conditional density---calibrated directly on positive events, plus an event-clock adaptive conformal variant updating only at positive steps.
+It inherits finite-sample event-conditional validity up to the continuous truncation step.
+Across five public benchmarks ($4{,}629$ series; one simulated) with \textsc{GBDT}, \textsc{DLinear}, and \textsc{PatchTST}, zero-rate-stratified \textsc{NP-Hurdle-CP} holds per-stratum positive-event coverage in $0.868$--$0.945$ at a $0.90$ target.
+Rather than universal dominance, results characterize \emph{when} odds weighting helps: it achieves the lowest wasted width on continuous \textsc{RainDaily} and simulated daytime \textsc{SolarHourly} ($6/15$ dataset--backbone cells; largest gains on simulated data), adds no gain over pure density on sparse discrete \textsc{CarParts} (AUC $0.736$), and trails two-stage LogCQR baselines on larger-count discrete \textsc{M5} and \textsc{USGSQuakes}.
+Probability-binned calibration recovers low-probability event coverage at $+0.8\%$--$8.5\%$ non-solar width cost ($\approx 10\times$ on simulated \textsc{SolarHourly}).
+\end{abstract}
+
+\begin{keyword}
+Conformal prediction \sep Zero-inflated time series \sep Intermittent demand \sep Adaptive conformal inference \sep Neyman--Pearson optimality \sep Prediction intervals
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+Decision-makers forecasting intermittent or zero-inflated time series---spare-part stockouts, retail demand spikes, seismic activity, precipitation events, and solar power ramps---rarely incur substantial error costs during routine zero periods.
+Operational risk concentrates primarily on \emph{non-zero events} ($Y_t > 0$).
+Conformal prediction \citep{vovk2005algorithmic,lei2018distribution,angelopoulos2023gentle} provides a principled distribution-free framework for attaching predictive sets to statistical and neural forecasters, with growing adoption in neural time-series pipelines \citep{linusson2020efficient,sousa2024general,zhao2025pruning} and intermittent forecasting reviews \citep{lang2026comprehensive}.
+
+Standard conformal procedures target \emph{marginal} coverage $\Pb(Y_t \in C_t) \ge 1 - \alpha$ across all time steps.
+When zeros account for a large fraction $\pi_0 = \Pb(Y_t = 0)$, marginal validity allows a strong asymmetry: covering zeros trivially (since $0 \in C_t$ automatically when intervals are anchored at zero) concentrates the miscoverage budget on the rare positive events.
+We document two practical manifestations of this mismatch:
+\begin{enumerate}
+    \item \textbf{Under-coverage on rare positive events.} Static marginal split conformal intervals approach the trivial lower bound $\max(0, 1 - \alpha/(1-\pi_0))$ in sparse strata, yielding very low event-conditional coverage ($\mathrm{Cov}_+$) on high-$\pi_0$ series (e.g., $0.011$--$0.030$ on \textsc{USGSQuakes} and $0.105$--$0.207$ on \textsc{RainDaily} at nominal $\alpha=0.10$). Calendar-clock adaptive methods such as \textsc{ACI} \citep{gibbs2021adaptive} and \textsc{AgACI} \citep{zaffran2022adaptive} likewise track the marginal target correctly, so long zero streaks yield zero-error steps that push $\alpha_t$ upward between positive events.
+    \item \textbf{Zero conformal adjustment in additive CQR.} Because both zero observations (with $\hat{q}_{\mathrm{lo}} = 0$) and exact quantile hits ($Y = \hat{q}_{\mathrm{hi}}$) produce score $V = 0$, empirical cumulative mass $\Pb_{\mathrm{cal}}(V \le 0)$ already reaches $95.1\%$--$96.9\%$ across our five benchmarks. Consequently, additive CQR \citep{romano2019conformalized} and its $\hat{\pi}_0$-stratified Mondrian variant \citep{vovk2012conditional} satisfy their marginal $90\%$ objective with $\hat{Q}_{1-\alpha} = 0$, making no extra adjustment to cover positive events.
+\end{enumerate}
+
+To target event-conditional validity directly while minimizing zero-state operational waste, we study \textbf{Neyman--Pearson Event-Conditional Hurdle Conformal Prediction (\textsc{NP-Hurdle-CP})} combined with \textbf{Event-Clock ACI (\textsc{EC-ACI})}.
+Rather than splitting $\alpha = \alpha_1 + \alpha_2$ across separate occurrence and magnitude stages, \textsc{NP-Hurdle-CP} writes the predictive distribution in hurdle form $(1-p(x))\delta_0 + p(x)F_+(\cdot \mid x)$ and calibrates a \emph{single} Neyman--Pearson density-to-cost score on positive calibration events $\{Y_i > 0\}$ within each observable $\hat{\pi}_0$ stratum (our primary stratified configuration \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}; an unstratified global variant is also audited for comparison).
+Our contributions are intentionally positioned as follows:
+\begin{itemize}
+    \item \textbf{Systematic diagnosis of the marginal--conditional gap.} We quantify how marginal conformal targets and zero-concentrated CQR scores leave rare positive events under-covered across five benchmarks and four forecasting backbones (Proposition~\ref{prop:bound}, Observation~\ref{obs:cqr-zero}).
+    \item \textbf{Single-budget Neyman--Pearson hurdle scoring.} Building on label-conditional split conformal prediction \citep{vovk2012conditional,sadinle2019least} and density-level-set sets \citep{lei2013distribution,izbicki2020flexible,izbicki2022cdsplit}, Theorem~\ref{thm:np} derives oracle Neyman--Pearson inclusion rules targeting zero-state waste ($W_{\mathrm{Zero}}$), marginal width ($W_{\mathrm{All}}$), and binary false alarms ($\mathrm{FAR}_{\mathrm{Zero}}$), gives a mixed discrete--continuous implementation, and provides closed-form connected intervals for the LogNormal family.
+    \item \textbf{Event-clock adaptation for online forecasting.} Applying the online ACI bound of \citet{gibbs2021adaptive} to the positive-event subsequence yields \textsc{EC-ACI} (Proposition~\ref{prop:ec-aci}). We evaluate both the exact unclipped/untruncated algorithm matching the proposition and a practically stabilized variant, alongside event-clock adaptations of \textsc{DtACI} \citep{gibbs2024conformal} and Conformal PID \citep{angelopoulos2023pid}.
+    \item \textbf{Multi-backbone evaluation and trade-off audits.} Promoting stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} as primary across \textsc{GBDT}, \textsc{DLinear}, and \textsc{PatchTST-tiny} (3 seeds each, plus deterministic \textsc{TSB} and a native PyTorch \textsc{GRU-NB} Negative Binomial model), we compare under matched per-$\hat{\pi}_0$-bin coverage against stratified event-conditional baselines (including single-budget two-fold adaptations of \citet{li2026classification}, cross-fitting / full-calibration ablations, and $k_{\mathrm{exact}}$ ablations) and separately report a global-vs.-global unstratified check, secondary cost metrics ($W_{\mathrm{All}}$, $W_+$, Winkler, $\mathrm{NV}_{49}$), matched-$0.900$ surprise-event audits, and 3-seed paired bootstrap CIs.
+\end{itemize}
+
+\section{Related Work}
+\paragraph{Intermittent and zero-inflated forecasting}
+Hurdle and zero-inflated models decompose outcomes into occurrence and positive magnitude components \citep{cragg1971some,mullahy1986specification,lambert1992zero}.
+In operational demand forecasting, classical estimators include \citet{croston1972forecasting}, the Syntetos--Boylan approximation \citep{syntetos2005accuracy}, and obsolescence-aware \textsc{TSB} \citep{teunter2011intermittent}, surveyed comprehensively by \citet{boylan2021intermittent} and \citet{lang2026comprehensive}.
+Because point metrics are distorted by skewness and zeros \citep{kolassa2016evaluating}, the M5 uncertainty competition \citep{makridakis2022m5,makridakis2022m5u} and Monash archive \citep{godahewa2021monash} popularized probabilistic deep architectures including \textsc{DeepAR} \citep{salinas2020deepar}, \textsc{TFT} \citep{lim2021temporal}, deep renewal processes \citep{turkmen2021forecasting}, \textsc{DLinear} \citep{zeng2023transformers}, and \textsc{PatchTST} \citep{nie2023patchtst}.
+Our wrapper operates directly on top of classical, tree-based, and neural multi-task hurdle forecasters.
+
+\paragraph{Conditional and density-level-set conformal prediction}
+Split conformal prediction \citep{vovk2005algorithmic,lei2018distribution} and CQR \citep{romano2019conformalized} guarantee marginal coverage under exchangeability, while \citet{lei2014distribution} and \citet{barber2021limits} formalize the limits of pointwise covariate-conditional coverage.
+To recover subgroup reliability, Mondrian conformal prediction \citep{vovk2012conditional} and equalized-coverage wrappers \citep{romano2020malice} stratify calibration over discrete partitions, including label-conditional sets \citep{sadinle2019least,romano2020classification,angelopoulos2021uncertainty,ding2023class} and shift-based conditional guarantees \citep{gibbs2025conditional}.
+Our Theorem~\ref{thm:np}(b) directly invokes label-conditional split CP \citep{vovk2012conditional} on $\{Y > 0\}$; where our scoring differs from density-level-set and HPD conformal predictors \citep{lei2013distribution,izbicki2020flexible,izbicki2022cdsplit} is in weighting the positive conditional density $\hat{f}_+(y \mid x)$ by the occurrence odds $\hat{p}(x)/(1-\hat{p}(x))$ or probability $\hat{p}(x)$ to optimize zero-state waste rather than conditional set volume alone.
+Conformal training approaches such as ConfTr \citep{stutz2022learning} suggest a natural neural extension discussed in Section~\ref{sec:limits}.
+
+\paragraph{Time-series, non-exchangeable, and zero-inflated CP}
+Beyond exchangeability, weighted CP \citep{tibshirani2019conformal} and non-exchangeable bounds \citep{barber2023beyond} address covariate and distributional drift.
+For sequential forecasting, multi-step RNN bands \citep{stankeviciute2021conformal}, \textsc{EnbPI} \citep{xu2021conformal}, \textsc{SPCI} \citep{xu2023sequential}, \textsc{ACI} \citep{gibbs2021adaptive}, \textsc{AgACI} \citep{zaffran2022adaptive}, \textsc{DtACI} \citep{gibbs2024conformal}, \textsc{SAOCP} \citep{bhatnagar2023improved}, Conformal PID \citep{angelopoulos2023pid}, and multi-step adaptive conformal forecasters \citep{sousa2024general} adapt intervals online using calendar-time error signals.
+Most closely related to our zero-inflated setting, \citet{li2026classification} target \emph{marginal} coverage on cross-sectional zero-inflated data via a two-fold procedure: Fold~1 selects a probability cutoff $\alpha_r$ at the $r$-quantile of $\hat{p}$, a validation step estimates negative predictive value $\hat{\beta} = \Pb(Y=0 \mid \hat{p} \le \alpha_r)$, and Fold~2 calibrates a regression score on $\{\hat{p} > \alpha_r\}$ at the data-driven level $(\tilde{\alpha} - r\hat{\beta})/(1-r)$ rather than a naive Bonferroni $\alpha/2$ split.
+We benchmark a single-budget, event-conditional two-fold adaptation (\textsc{Li2026-Opt-Abs} and \textsc{Li2026-Opt-LogCQR}, alongside a naive $\alpha/2$-split reference \textsc{TwoStage-Naive-Half}) directly against our one-step, split-free NP score, and compare event-clock adaptations of \textsc{ACI}, \textsc{DtACI}, and Conformal PID against calendar-clock updates.
+
+\section{Problem Setup and Theoretical Foundations}
+Let $\{(X_t, Y_t)\}_{t \ge 1}$ be a non-negative time series with $Y_t \in \{0\} \cup \calY_+$, where $\calY_+ = \mathbb{Z}_{>0}$ for discrete counts or $\calY_+ = (0, \infty)$ for continuous outcomes, and $X_t \in \calX$ denotes strictly causal features computable from $Y_{<t}$ (plus known-ahead calendar harmonics).
+Write $\pi_0 = \Pb(Y_t = 0) \in [0, 1)$, $\pi_+ = 1 - \pi_0 > 0$, and the conditional hurdle distribution as
+\begin{equation}
+    Y \mid X = x \;\sim\; (1 - p(x))\,\delta_0 + p(x)\,F_+(\cdot \mid x),
+    \label{eq:hurdle}
+\end{equation}
+where $p(x) = \Pb(Y > 0 \mid X = x)$ and $F_+(\cdot \mid x)$ has PMF or density $f_+(y \mid x)$ with respect to dominating measure $\nu$ (counting measure on $\mathbb{Z}_{>0}$ or Lebesgue measure on $(0, \infty)$).
+For a stationary population draw $(X, Y)$, we target event-conditional coverage
+\begin{equation}
+    \mathrm{Cov}_+ \;:=\; \Pb\!\left(Y \in C(X) \mid Y > 0\right) \;\ge\; 1 - \alpha,
+    \label{eq:covpos}
+\end{equation}
+while minimizing zero-state positive-part width $W_{\mathrm{Zero}} := \E[\nu(C(X) \setminus \{0\}) \mid Y = 0]$, marginal width $W_{\mathrm{All}} := \E[\nu(C(X) \setminus \{0\})]$, or binary false-alarm rate $\mathrm{FAR}_{\mathrm{Zero}} := \Pb(C(X) \setminus \{0\} \neq \emptyset \mid Y = 0)$.
+In experiments on panel time series, $\mathrm{Cov}_+$, $W_{\mathrm{Zero}}$, $W_{\mathrm{All}}$, and $\mathrm{FAR}_{\mathrm{Zero}}$ denote the corresponding pooled empirical averages over test observations (and Section~\ref{sec:online} explicitly distinguishes event-weighted $\mathrm{Cov}_+$ from active-step mean $\mathrm{Cov}_+$).
+We also evaluate the convex operational envelope $C^{\mathrm{env}}(X_t) = [0, U(X_t)]$ with $U(X_t) = \sup(C(X_t) \setminus \{0\})$ ($0$ if empty).
+
+\begin{proposition}[Marginal-to-Event-Conditional Lower Bound; Motivating Observation]
+\label{prop:bound}
+Let $Y \ge 0$ have $\pi_0 = \Pb(Y = 0) \in [0, 1)$. Any set $C(X)$ satisfying marginal coverage $\Pb(Y \in C(X)) \ge 1 - \alpha$ guarantees only
+\begin{equation}
+    \Pb(Y \in C(X) \mid Y > 0) \;\ge\; \max\!\left(0,\; 1 - \frac{\alpha}{1 - \pi_0}\right).
+    \label{eq:prop1}
+\end{equation}
+Equality is attainable (for discrete distributions, via randomization if $1 - \alpha/(1-\pi_0)$ does not lie on the CDF grid): in particular, whenever $\pi_0 \ge 1 - \alpha$, the trivial set $C(X) \equiv \{0\}$ satisfies marginal coverage with zero positive-event coverage.
+\end{proposition}
+Proposition~\ref{prop:bound} follows directly from the law of total probability and is stated as a motivating diagnostic rather than a new technical result.
+
+\begin{observation}[Zero-Valued Score Atom in Additive CQR]
+\label{obs:cqr-zero}
+Let $V = \max(\hat{q}_{\mathrm{lo}}(X) - Y,\, Y - \hat{q}_{\mathrm{hi}}(X))$ be the additive CQR nonconformity score \citep{romano2019conformalized}.
+A score atom $V = 0$ arises from \emph{two} sources: (i) zero observations $Y = 0$ whenever $\hat{q}_{\mathrm{lo}}(X) = 0$ (whereas if $\hat{q}_{\mathrm{lo}}(X) > 0$, a zero observation produces $V = \hat{q}_{\mathrm{lo}}(X) > 0$), and (ii) discrete or boundary exact hits $Y = \hat{q}_{\mathrm{hi}}(X) \ge \hat{q}_{\mathrm{lo}}(X)$.
+Whenever $\Pb_{\mathrm{cal}}(V < 0 \mid g) < 1 - \alpha \le \Pb_{\mathrm{cal}}(V \le 0 \mid g)$ globally and within stratum $g$, the marginal conformal quantile equals $\hat{Q}_{1-\alpha}(V \mid g) = \hat{Q}_{1-\alpha}(V) = 0$.
+Crucially, this reflects CQR \emph{working as designed} for the marginal target (since $\Pb_{\mathrm{cal}}(V \le 0) \ge 1 - \alpha$ already suffices marginally), not an algorithmic defect---yet it provides no additional coverage adjustment for positive events.
+\end{observation}
+
+\begin{theorem}[Neyman--Pearson Hurdle Scoring and Validity]
+\label{thm:np}
+Consider the hurdle model \eqref{eq:hurdle} and measurable sets $C(x) = C_0(x) \cup C_+(x)$ with $C_+(x) \subseteq \calY_+$.
+\begin{enumerate}
+    \item[(a)] \textbf{Oracle Neyman--Pearson inclusion rules.} Given the true $(p, f_+)$, minimizing each operational cost subject to $\Pb(Y \in C(X) \mid Y > 0) \ge 1 - \alpha$ yields the unique (up to boundary ties) threshold rules:
+    \begin{itemize}
+        \item For $W_{\mathrm{Zero}}$: accept $y \in C_+(x)$ iff $s_{W_0}(x, y) := \frac{p(x)}{1 - p(x)} f_+(y \mid x) \ge \lambda^*$;
+        \item For $W_{\mathrm{All}}$: accept $y \in C_+(x)$ iff $s_{W_{\mathrm{all}}}(x, y) := p(x) f_+(y \mid x) \ge \lambda^*$;
+        \item For $\mathrm{FAR}_{\mathrm{Zero}}$: activate $C_+(x) \neq \emptyset$ iff $p(x) \ge \tau^*$ (unconstrained optimal binary gating, which assigns all of $\calY_+$ once activated; finite-width two-stage gating requires a separate magnitude interval and $\alpha$-splitting).
+    \end{itemize}
+    \item[(b)] \textbf{Finite-sample event-conditional validity (label-conditional split CP).} Fix any estimators $(\hat{p}, \hat{f}_+)$ fitted on an independent training split, and let $S_i = s(\hat{p}(X_i), \hat{f}_+(Y_i \mid X_i))$ for positive calibration events $i \in \calI_{\mathrm{cal}}^+ = \{i \in \calI_{\mathrm{cal}} : Y_i > 0\}$ ($n_+ = |\calI_{\mathrm{cal}}^+|$). Setting $k = \lfloor(n_+ + 1)\alpha\rfloor$, $\hat{\lambda} = S_{(k)}^+$ (with $\hat{\lambda}=0$ if $k=0$), and $C_+(x) = \{y \in \calY_+ : s(\hat{p}(x), \hat{f}_+(y \mid x)) \ge \hat{\lambda}\}$, if $\{(X_i, Y_i)\}_{i \in \calI_{\mathrm{cal}}^+} \cup \{(X_{\mathrm{test}}, Y_{\mathrm{test}})\}$ are exchangeable conditional on $Y_{\mathrm{test}} > 0$, then
+    \begin{equation}
+        \Pb\!\left(Y_{\mathrm{test}} \in C(X_{\mathrm{test}}) \mid Y_{\mathrm{test}} > 0\right) \;\ge\; 1 - \alpha,
+    \end{equation}
+    with upper bound $1 - \alpha + \frac{1}{n_+ + 1}$ for continuous tie-free scores when $k \ge 1$ (equivalently, $\lfloor(n_+ + 1)\alpha\rfloor \ge 1$). Stratifying $\calI_{\mathrm{cal}}^+$ by observable $g(X) = b$ yields the same guarantee conditional on $\{Y_{\mathrm{test}} > 0,\, g(X_{\mathrm{test}}) = b\}$.
+    \item[(c)] \textbf{Closed-form LogNormal superlevel interval and conditional scale equivariance.} For any continuous unimodal density $\hat{f}_+$, superlevel sets are convex intervals; specifically, when $\hat{f}_+(y \mid x) = \mathrm{LogNormal}(y;\, \hat{\mu}(x), \hat{\sigma}(x)^2)$, letting $u^* = \hat{\mu} - \hat{\sigma}^2$ and $\ell_{\max} = -\hat{\mu} + \tfrac{1}{2}\hat{\sigma}^2 - \ln(\hat{\sigma}\sqrt{2\pi})$, the set $\{y > 0 : w(x)\hat{f}_+(y \mid x) \ge \hat{\lambda}\}$ (for $\hat{\lambda} > 0$) is either empty (when $\ell_{\max} < \ln(\hat{\lambda}/w(x))$) or the single connected interval
+    \begin{equation}
+        C_+(x) = \big[\exp(u^* - \Delta),\; \exp(u^* + \Delta)\big], \qquad \Delta = \hat{\sigma}\sqrt{2\big(\ell_{\max} - \ln(\hat{\lambda}/w(x))\big)}.
+    \end{equation}
+    If the fitted estimator itself is scale-equivariant under $Y \mapsto cY$ ($c > 0$, i.e., $\hat{\mu} \mapsto \hat{\mu} + \ln c$ and $\hat{\sigma}, \hat{p}$ invariant), then scores and $\hat{\lambda}$ scale by $1/c$ and $C^{(cY)}(x) = c\,C^{(Y)}(x)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Relation to prior theory and plug-in efficiency]
+\label{rem:theory-scope}
+Part~(b) is an instance of label-conditional (Mondrian-on-label) split conformal prediction \citep{vovk2012conditional,sadinle2019least} applied to $\{Y > 0\}$; finite-sample coverage holds regardless of $(\hat{p}, \hat{f}_+)$ misspecification, and adding or omitting $\{0\}$ via a calibration gate $\tau_0$ leaves $\mathrm{Cov}_+$ unchanged.
+The plug-in rule carries no finite-sample optimality guarantee when $(\hat{p}, \hat{f}_+)$ are estimated; by analogy with density-level-set consistency results \citep{lei2013distribution,sadinle2019least}, we expect that under uniform (or $L_1$) convergence of $(\hat{p}, \hat{f}_+)$ to $(p, f_+)$ and non-vanishing density near the level-set boundary, the calibrated threshold and acceptance region converge to the oracle Neyman--Pearson rule (establishing formal rates is left for future work).
+In Part~(c), scale equivariance holds automatically for exact log-linear MLEs; tree-based (\textsc{GBDT}) and neural estimators are approximately equivariant up to binning/regularization.
+Also, in our continuous static \textsc{Set}/\textsc{Env} implementations (Section~\ref{sec:method}), applying the practical $\Delta \le 3.5\hat{\sigma}$ half-width cap shrinks the acceptance set and therefore relaxes exact Theorem~\ref{thm:np}(b) coverage mildly on \textsc{RainDaily} ($15.6\%$--$19.0\%$ of positive test events capped at $\alpha=0.10$) and at over-covering nominal $\alpha=0.10$ on daytime \textsc{SolarHourly} ($99.2\%$--$99.7\%$ capped, $\mathrm{Cov}_+=0.945$; whereas at the matched $\mathrm{Cov}_+=0.900$ operating point $\alpha=0.24$, only $5.1\%$ of positive events and $0.11\%$ of zero-days hit the cap, and untruncated static ablation in Table~\ref{tab:rev6_n5_n6} (Appendices~D--E, incl.\ Tables~D.11--E.22 and Fig.~E.5, are provided in the accompanying \texttt{supplementary.pdf}) reproduces $W_{\mathrm{Zero}}=0.046$ identically; untruncated \textsc{EC-ACI-Exact}, \textsc{EC-DtACI-Exact}, and \textsc{EC-PID-Exact} preserve exactness).
+In real time series with temporal autocorrelation, exchangeability can fail \citep{barber2023beyond}, motivating the online event-clock update below.
+\end{remark}
+
+\begin{proposition}[Event-Clock ACI; \citet{gibbs2021adaptive} on the Positive-Event Subsequence]
+\label{prop:ec-aci}
+Let $t_1 < t_2 < \dots < t_{T_+}$ denote the active time steps containing at least one positive event ($\mathcal{P}_t = \{i : Y_{i,t} > 0\} \neq \emptyset$).
+Initialize $\alpha^{(1)} = \alpha \in (0, 1)$, fix step size $\gamma > 0$, and update strictly on the active-step event clock using the batch-mean miscoverage $\bar{e}_{t_j} = \frac{1}{|\mathcal{P}_{t_j}|}\sum_{i \in \mathcal{P}_{t_j}} \Ind\{Y_{i,t_j} \notin C_{i,t_j}\} \in [0, 1]$:
+\begin{equation}
+    \alpha^{(j+1)} = \alpha^{(j)} + \gamma\big(\alpha - \bar{e}_{t_j}\big),
+    \label{eq:ec-aci}
+\end{equation}
+with exact boundary rules $\hat{\lambda}^{(j)} = 0$ (so $C_+ = \calY_+$ and $\bar{e}_{t_j} = 0$) whenever $\alpha^{(j)} \le 0$ or $\lfloor(|\mathcal{B}_g|+1)\alpha^{(j)}\rfloor = 0$ (where $\mathcal{B}_g$ denotes the current stratum's buffer), and $\hat{\lambda}^{(j)} = \infty$ (so $C_+ = \emptyset$ and $\bar{e}_{t_j} = 1$) whenever $\alpha^{(j)} \ge 1$.
+Directly applying Proposition~4.1 of \citet{gibbs2021adaptive} to the subsequence $\{t_j\}$, every sequence satisfies $\alpha^{(j)} \in [-\gamma(1-\alpha),\, 1+\gamma\alpha]$ and
+\begin{equation}
+    \left|\frac{1}{T_+}\sum_{j=1}^{T_+} \bar{e}_{t_j} - \alpha\right| \;\le\; \frac{1 + \gamma}{\gamma T_+} \;\xrightarrow{T_+ \to \infty}\; 0.
+    \label{eq:ec-aci-bound}
+\end{equation}
+\end{proposition}
+
+\begin{remark}[Exact vs.\ stabilized updates and step- vs.\ event-weighted coverage]
+\label{rem:clip}
+Two subtleties distinguish Proposition~\ref{prop:ec-aci} from heuristic deployments.
+First, Eq.~\eqref{eq:ec-aci-bound} bounds the \emph{active-step mean} $\frac{1}{T_+}\sum_j \bar{e}_{t_j}$, which coincides with event-weighted $\mathrm{Cov}_+$ when $|\mathcal{P}_{t_j}|$ is constant across active steps and can differ otherwise; Table~\ref{tab:online_ec} reports both quantities separately.
+Second, the bound is conservative on short horizons (e.g., for $T_+ = 120$, $(1+\gamma)/(\gamma T_+) \approx 0.175$ at $\gamma=0.05$).
+More importantly, replacing $\hat{\lambda} = 0$ with an empirical floor $\hat{Q}_{0.005}(\mathcal{B}_g)$ and capping the LogNormal half-width at $\Delta \le 3.5\hat{\sigma}$ prevents $(0, \infty)$ outputs under severe shift, \emph{but invalidates the induction premise $\alpha^{(j)} \le 0 \Rightarrow \bar{e}_{t_j} = 0$}: $\alpha_g$ can then drift onto the $-\gamma$ clip and Eq.~\eqref{eq:ec-aci-bound} no longer holds.
+Note also the exact probability mass inside the $3.5\hat{\sigma}$ cap: symmetric around $\hat{\mu}$, $2\Phi(3.5)-1 \approx 99.95\%$; centered at the $y$-scale mode $u^* = \hat{\mu} - \hat{\sigma}^2$, the mass is $\Phi(3.5 - \hat{\sigma}) - \Phi(-3.5 - \hat{\sigma})$, which drops from $99.86\%$ ($\hat{\sigma}=0.5$) and $99.38\%$ ($\hat{\sigma}=1.0$) to $97.7\%$ ($\hat{\sigma}=1.5$) and $93.3\%$ ($\hat{\sigma}=2.0$).
+Accordingly, Algorithm~\ref{alg:ec-aci} specifies the \emph{exact} theorem-matching update (\textsc{EC-ACI-Exact}), and we evaluate the stabilized variant (\textsc{EC-ACI-Stab}) separately in Table~\ref{tab:online_ec}.
+\end{remark}
+
+Proofs of Proposition~\ref{prop:bound}, Observation~\ref{obs:cqr-zero}, Theorem~\ref{thm:np}, and Proposition~\ref{prop:ec-aci} are provided in \ref{app:proofs}.
+
+\section{Methodology}
+\label{sec:method}
+\textsc{NP-Hurdle-CP} wraps any causal forecaster outputting an occurrence probability $\hat{p}_{i,t}$ and positive conditional distribution $\hat{f}_+(y \mid x_{i,t})$.
+Table~\ref{tab:methods} summarizes every method variant and baseline evaluated in this study using consistent notation.
+
+\input{tables/tab_methods.tex}
+
+\paragraph{Discrete hybrid PMF and superlevel sets}
+For count data ($\calY_+ = \mathbb{Z}_{>0}$), we combine exact multiclass probabilities $\hat{\pi}_{\mathrm{cls}}(y \mid x)$ for $y \in \{1, \dots, k_{\mathrm{exact}}\}$ ($k_{\mathrm{exact}} = 12$) with a discretized heteroscedastic LogNormal tail on $y \ge 13$.
+Specifically, the $(k_{\mathrm{exact}}+1)$-th classifier class predicts total tail mass $p_{\mathrm{tail}}(x) = \Pb(Y \ge 13 \mid Y > 0, x)$, which is distributed proportionally over integers $y \in \{13, \dots, y_{\max}\}$ using normalized LogNormal densities $\tilde{f}_{\mathrm{LN}}(y \mid x)$ so that $\sum_{y=1}^{y_{\max}} \hat{f}_+(y \mid x) = 1$ (with $y_{\max} = \max(22, \min(160, \lceil 1.5 \max Y_{\mathrm{train}}\rceil))$).
+At threshold $\hat{\lambda}$, the discrete acceptance set is $C_+(x) = \{y \in \{1,\dots,y_{\max}\} : w(\hat{p}(x))\hat{f}_+(y \mid x) \ge \hat{\lambda}\}$.
+Unlike continuous unimodal densities (always a single interval), a multimodal hybrid PMF can produce non-contiguous integer gaps (holes) in \textsc{Set} mode; we measure this hole rate explicitly in Table~\ref{tab:diag_hole_sigma} and provide hole-free \textsc{Env} mode $[0, \max C_+(x)]$.
+
+\paragraph{Continuous densities and zero-atom gate}
+For continuous outcomes ($\calY_+ = (0, \infty)$), we fit a heteroscedastic LogNormal in $\ln y$ space (ablated against moment-matched Gamma in Table~\ref{tab:density_ablation}) and compute the closed-form superlevel interval of Theorem~\ref{thm:np}(c).
+To guard against exponential tail blow-up ($\exp(8\hat{\sigma})$) under misestimated $\hat{\sigma}$, \emph{all} continuous static \textsc{Set}/\textsc{Env} implementations (\textsc{NP-Hurdle-$W_0$}, \textsc{NP-Hurdle-$W_{\mathrm{all}}$}, \textsc{PureDensity-}$\pi_0$) and stabilized online variants (\textsc{EC-ACI-Stab}, \textsc{Cal-Clock ACI (Stab)}) apply the half-width cap $\Delta \le 3.5\hat{\sigma}$, relaxing Theorem~\ref{thm:np}(b) mildly on \textsc{RainDaily} and pervasively on \textsc{SolarHourly} at nominal $\alpha = 0.10$ ($5.1\%$ of positive events at the matched $\alpha = 0.24$) when tail mass falls outside the cap (diagnosed in Table~\ref{tab:diag_hole_sigma}).
+By contrast, all \textsc{-Exact} online variants (\textsc{EC-ACI-Exact}, \textsc{EC-DtACI-Exact}, \textsc{EC-PID-Exact}) omit both the $\hat{Q}_{0.005}$ floor and the $3.5\hat{\sigma}$ cap to match Proposition~\ref{prop:ec-aci} verbatim.
+To decide whether $\{0\} \in C_{i,t}$ in \textsc{Set} mode without affecting $\mathrm{Cov}_+$, we fit a zero-atom gate $\tau_0 = \hat{Q}_{0.99}(\{\hat{p}_{i,t} : Y_{i,t} = 0,\, t \in \calI_{\mathrm{cal}}\})$ and include $\{0\}$ whenever $\hat{p}_{i,t} \le \tau_0$ or $C_+(x_{i,t}) = \emptyset$ (yielding empirical zero-day coverage $\approx 99\%$, verified in Table~\ref{tab:diag_hole_sigma}); our designated primary \textsc{Env} mode always includes $0$ via $[0, \sup C_+(x_{i,t})]$.
+
+\paragraph{Two-stage event-conditional baselines (\textsc{Li2026-Opt} and \textsc{TwoStage-Naive-Half})}
+Following the data-driven budget-allocation idea of \citet{li2026classification}, our primary two-stage comparator removes Bonferroni union-bound loss via chronological two-fold calibration ($\calI_{\mathrm{cal}} = \calI_{\mathrm{cal},1} \cup \calI_{\mathrm{cal},2}$) inside each $\hat{\pi}_0$ stratum $b$: (1)~for each candidate quantile $r \in \{0, 0.02, \allowbreak 0.05, \allowbreak 0.10, \allowbreak 0.15, \allowbreak 0.20, \allowbreak 0.30, \allowbreak 0.40, \allowbreak 0.50\}$, set Stage-1 cutoff $\tau_r = \hat{Q}_r(\{\hat{p} : Y > 0,\, \calI_{\mathrm{cal},1},\, b\})$ (note: defined over \emph{positive} events for $\mathrm{Cov}_+$, distinct from the marginal $\hat{p}$ quantile in \citet{li2026classification}); (2)~estimate the active positive rate $\hat{p}_{\mathrm{act}} = \widehat{\Pb}(\hat{p} \ge \tau_r \mid Y > 0,\, \calI_{\mathrm{cal},2},\, b)$ and skip infeasible points with $\hat{p}_{\mathrm{act}} < 1 - \alpha$ when $r > 0$ (so $r \ge \alpha$ is excluded); (3)~calibrate Stage-2 residuals---$|Y - \hat{\mu}_+|$ for \textsc{Li2026-Opt-Abs}, or $\log(1+y)$ CQR on positive quantile heads for \textsc{Li2026-Opt-LogCQR}---on activated positives $\{\hat{p} \ge \tau_r,\, Y > 0,\, \calI_{\mathrm{cal},2},\, b\}$ at the exact single-budget level $\alpha_2 = 1 - \min(1,\, (1-\alpha)/\hat{p}_{\mathrm{act}})$; and (4)~select $r^*$ minimizing $W_{\mathrm{Zero}}$ on $\calI_{\mathrm{cal},2}$ zeros (zero test leakage; fallback to the global pool if a fold has $<15$ positives).
+To separate fold-splitting variance from scoring efficiency, Table~\ref{tab:m4_m7} (\ref{app:rev3}) also reports symmetric 2-fold cross-fitting (\textsc{XFit}) and unsplit full calibration (\textsc{FullCal}).
+For reference, we also retain \textsc{TwoStage-Naive-Half}, a naive Bonferroni split ($\alpha_1 = \alpha_2 = \alpha/2$) using $\tau_b = 1 - \hat{Q}_{1-\alpha/2}(\{1-\hat{p} : Y>0,\, b\})$ and positive \textsc{LogCQR}.
+(Without Stage~2, pure binary gating outputs unbounded $\calY_+$ as noted in Theorem~\ref{thm:np}(a).)
+
+\paragraph{$\hat{\pi}_0$ stratification and Event-Clock ACI}
+Series are partitioned strictly on causal $\mathrm{Train}+\mathrm{Cal}$ zero rates into $\{[0,0.3),\allowbreak\,[0.3,0.6),\allowbreak\,[0.6,0.8),\allowbreak\,[0.8,0.9),\allowbreak\,[0.9,1.0]\}$.
+Algorithm~\ref{alg:ec-aci} maintains an $O(\log B)$ sorted sliding buffer $\mathcal{B}_g$ of size $B = 500$ (uniform across all real and synthetic experiments) per stratum and updates $\alpha_g$ strictly on the active positive-event clock.
+For multi-step horizons $h > 1$, Table~\ref{tab:horizon} uses static calibration to avoid delayed-feedback confounds.
+
+\begin{algorithm}[t]
+\caption{\textsc{NP-Hurdle-}$\pi_0$ + \textsc{EC-ACI-Exact} (Matching Proposition~\ref{prop:ec-aci})}
+\label{alg:ec-aci}
+\begin{algorithmic}[1]
+\Require Training-fitted $(\hat{p}, \hat{f}_+)$, calibration set $\{(X_{i,t}, Y_{i,t})\}$, strata $b_i \in \{1,\dots,G\}$ from $\mathrm{Train}+\mathrm{Cal}$, target $\alpha$, step size $\gamma$, buffer length $B$, objective $w(\hat{p}) \in \{\frac{\hat{p}}{1-\hat{p}}, \hat{p}, 1\}$.
+\State Compute zero-atom gate $\tau_0 \gets \hat{Q}_{0.99}(\{\hat{p}_{i,t} : Y_{i,t} = 0,\, t \in \calI_{\mathrm{cal}}\})$.
+\For{each stratum $g = 1, \dots, G$}
+    \State Initialize sorted buffer $\mathcal{B}_g$ with last $B$ positive calibration scores $w(\hat{p}_{i,t})\hat{f}_+(Y_{i,t}\mid X_{i,t})$, $Y_{i,t} > 0$, $b_i = g$.
+    \State Set $\alpha_g \gets \alpha$.
+\EndFor
+\For{each test step $t \in \calI_{\mathrm{test}}$}
+    \For{each stratum $g = 1, \dots, G$}
+        \State Set $k_g \gets \lfloor(|\mathcal{B}_g|+1)\alpha_g\rfloor$; let $\hat{\lambda}_g \gets 0$ if $\alpha_g \le 0$ or $k_g \le 0$; $\infty$ if $\alpha_g \ge 1$; else $k_g$-th smallest element of $\mathcal{B}_g$.
+        \For{each series $i$ with $b_i = g$}
+            \State $C_{i,t}^+ \gets \{y \in \calY_+ : w(\hat{p}_{i,t})\hat{f}_+(y \mid X_{i,t}) \ge \hat{\lambda}_g\}$.
+            \State Output $C_{i,t} = (\{0\} \text{ if } \hat{p}_{i,t} \le \tau_0 \text{ or } C_{i,t}^+ = \emptyset) \cup C_{i,t}^+$ (or $[0, \sup C_{i,t}^+]$ in \textsc{Env} mode).
+        \EndFor
+        \State Observe $Y_{i,t}$; let $\mathcal{P}_{g,t} = \{i : b_i = g,\, Y_{i,t} > 0\}$.
+        \If{$\mathcal{P}_{g,t} \neq \emptyset$} \Comment{Active-step event clock}
+            \State $\bar{e}_{g,t} \gets \frac{1}{|\mathcal{P}_{g,t}|}\sum_{i \in \mathcal{P}_{g,t}} \Ind\{Y_{i,t} \notin C_{i,t}\}$.
+            \State $\alpha_g \gets \alpha_g + \gamma(\alpha - \bar{e}_{g,t})$. \Comment{Unclipped; stabilized variant uses $\hat{Q}_{0.005}$ floor \& $3.5\hat{\sigma}$ cap (Rem.~\ref{rem:clip})}
+            \State Insert $\{w(\hat{p}_{i,t})\hat{f}_+(Y_{i,t}\mid X_{i,t}) : i \in \mathcal{P}_{g,t}\}$ into $\mathcal{B}_g$ (evicting oldest if $|\mathcal{B}_g| > B$).
+        \EndIf
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Setup}
+\paragraph{Datasets}
+We evaluate five public zero-inflated benchmarks spanning five domains, discrete counts and continuous non-negative series, and monthly, daily, and hourly sampling frequencies (Table~\ref{tab:datasets}):
+\textbf{CarParts} (observational spare-parts demand, Monash archive \citep{godahewa2021monash}),
+\textbf{M5} (observational retail demand, stratified $1{,}500$-SKU sample, last $730$ days \citep{makridakis2022m5}; checked against an unstratified random $1{,}500$-SKU sample in Table~\ref{tab:robust_m7}),
+\textbf{USGSQuakes} (observational USGS catalog, $118{,}789$ global $M \ge 4.0$ events from 2015--2022 binned into $168$ active $10^\circ \times 10^\circ$ grid cells),
+\textbf{RainDaily} (Open-Meteo ERA5 reanalysis grid, $150$ global coordinates, 2016--2022, rounded to $0.1$\,mm/day so dry days correspond to $<0.1$\,mm; sensitivity across $<0.1$--$<1.0$\,mm in Table~\ref{tab:robust_m7}), and
+\textbf{SolarHourly} (NREL 2006 \emph{simulated} Alabama PV dataset from Monash \citep{godahewa2021monash}, resampled to hourly means over the last $4{,}392$ hours, approx.\ July--December 2006 so the chronological split transitions from autumn calibration to late-autumn/early-winter testing; because nighttime zeros are deterministic, the \emph{daytime-only} slice 05:00--18:00 is our primary evaluation).
+Download URLs and preprocessing parameters are in \ref{app:repro}.
+
+\input{tables/tab1_datasets.tex}
+
+\paragraph{Zero-leakage protocol and default configuration}
+Every series uses a chronological $50\% / 25\% / 25\%$ Train/Cal/Test split.
+All features for target $Y_{i,\tau}$ at horizon $h \ge 1$ use strictly $Y_{i, <\tau - h + 1}$ plus known-ahead calendar harmonics; an automated future-poisoning unit test verifies invariance to corrupting $Y_{t \ge \tau - h + 1}$.
+All default parameters are fixed uniformly across datasets without test-set tuning: $\gamma = 0.05$, buffer $B = 500$, $k_{\mathrm{exact}} = 12$, zero-atom gate quantile $0.99$, half-width cap $3.5\hat{\sigma}$ for all continuous static \textsc{Set}/\textsc{Env} methods and stabilized online variants (never for \textsc{-Exact} online variants), and empirical floor $\hat{Q}_{0.005}$ for stabilized online variants only.
+
+\paragraph{Backbones and evaluation metrics}
+We pair conformal wrappers with four heterogeneous backbones:
+(1) \textbf{\textsc{TSB}} \citep{teunter2011intermittent} (deterministic, $\alpha_{\mathrm{tsb}}=\beta_{\mathrm{tsb}}=0.15$, Train prior imputation + 1D Platt recalibration);
+(2) \textbf{\textsc{GBDT}} (\texttt{HistGradientBoosting}: Poisson mean, log-loss occurrence, quantile heads in raw and $\log(1+y)$ scales, hybrid PMF / LogNormal);
+(3) \textbf{\textsc{DLinear}} \citep{zeng2023transformers} multi-task hurdle+quantile network (PyTorch CUDA); and
+(4) \textbf{\textsc{PatchTST-tiny}} \citep{nie2023patchtst} (2-layer, 4-head, $d_{\mathrm{model}}=64$) multi-task hurdle+quantile network (PyTorch CUDA).
+All learned backbones run 3 seeds $\{42, 123, 2026\}$.
+For all primary tables, Pareto figures, and bootstrap CIs (Tables~\ref{tab:matched90}, \ref{tab:paired_boot}, \ref{tab:secondary}, and~\ref{tab:global_ref}), baselines use a \emph{dense} grid $\alpha_{\mathrm{nom}} \in \{0.005, 0.01, 0.015\} \cup \{0.02, 0.025, \dots, 0.15\}$ (step $0.005$) and \textsc{NP-Hurdle} uses $\{0.02, 0.03, \dots, 0.25\}$ (step $0.01$; wider range needed because positive-event calibration reaches $\mathrm{Cov}_+ = 0.900$ near $\alpha_{\mathrm{nom}} \approx 0.10$--$0.24$).
+Linear interpolation across adjacent $\alpha_{\mathrm{nom}}$ pairs bracketing $\mathrm{Cov}_+ = 0.900$ uses test labels solely to compare $W_{\mathrm{Zero}}$ at equal realized coverage (when a quantile-head switch creates multiple crossings, we select the lowest-$W_{\mathrm{Zero}}$ feasible adjacent branch); \emph{uninterpolated nominal $\alpha = 0.10$} deployment metrics requiring no test-set selection appear separately in Table~\ref{tab:rev6_n5_n6} (\ref{app:rev3}).
+``1S'' denotes a one-sided marginal upper bound $[0, \max(0, \hat{\mu} + q)]$ (Table~\ref{tab:methods}).
+Following \citet{winkler1972decision} and \citet{gneiting2007strictly}, the Winkler score uses fixed penalty $\alpha = 0.10$ on the effective envelope $[\ell_{\mathrm{eff}}, u_{\mathrm{eff}}]$ (with $\ell_{\mathrm{eff}} = 0$ if $0 \in C_t$) plus positive-part width $\nu(C_t \setminus \{0\})$; because this Set adaptation is non-standard, Winkler values are comparable only across methods within each dataset, not directly to external literature.
+Newsvendor cost ($b/h = 49$, corresponding to a $98\%$ critical fractile) sets order quantity equal to the upper endpoint $U_t$: $\mathrm{NV}_{49} = (U_t - Y_t)_+ + 49(Y_t - U_t)_+$.
+Primary uncertainty intervals (Table~\ref{tab:paired_boot}) are computed on \textsc{GBDT} (equal-output $[0, U]$ CIs on \textsc{RainDaily} cover all three backbones; see Table~\ref{tab:env_equal}) using $B=1{,}000$ \emph{3-seed} resamples with \textbf{re-interpolation inside every resample} under both series-level cluster bootstrap (within-series autocorrelation) and moving time-block bootstrap (cross-series temporal shocks; block lengths $3$ months, $14$ days, and $24$ hours).
+
+\section{Results and Analysis}
+
+\subsection{Primary Result: Matched-Coverage Comparison Under Shared Stratification}
+Table~\ref{tab:matched90} presents our primary matched-coverage comparison at $\mathrm{Cov}_+ = 0.900$ under the shared per-$\hat{\pi}_0$-bin constraint ($\mathrm{Cov}_+ \mid b$), promoting \textbf{\textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}} across all five benchmarks (daytime-only slice for \emph{simulated} \textsc{SolarHourly}, where the largest gains arise due to $\mathrm{AUC} \approx 0.996$--$0.999$) and all three learned backbones (\textsc{GBDT}, \textsc{DLinear}, \textsc{PatchTST}).
+Global unstratified \textsc{NP-Hurdle-$W_0$-Env} and marginal \textsc{SplitCP-1S} are shown in italics strictly as references; percentage ranges below are computed from unrounded CSV values across strictly bracketed comparisons (excluding \textsc{SolarHourly} \textsc{GBDT} \textsc{PureDensity-}$\pi_0$$^*$, $0.336^*$):
+\begin{itemize}
+    \item Versus stratified single-stage and absolute-residual baselines: \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} beats \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP} on $15/15$ pairs ($28.8\%$--$47.7\%$ non-solar; $99.1\%$--$99.3\%$ simulated daytime \textsc{SolarHourly}), \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} on $15/15$ pairs ($6.6\%$--$34.5\%$ non-solar; $94.0\%$--$96.1\%$ \textsc{SolarHourly}), and \textsc{Li2026-Opt-Abs} on $15/15$ pairs ($18.0\%$--$50.3\%$ non-solar; $55.9\%$--$84.8\%$ \textsc{SolarHourly}).
+    \item Versus \textsc{Li2026-Opt-LogCQR} (strongest single-budget comparator): \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} wins on $9/15$ pairs ($3/5$ benchmarks: \textsc{CarParts} $-7.3\%$ to $-26.3\%$, \textsc{RainDaily} $-36.7\%$ to $-38.5\%$, simulated daytime \textsc{SolarHourly} $-36.7\%$ to $-86.6\%$), while \textsc{Li2026-Opt-LogCQR} is narrower on \textsc{M5} ($1.711$--$1.801$ vs.\ $1.766$--$1.819$; $+1.0\%$ to $+3.2\%$ wider) and \textsc{USGSQuakes} ($1.145$--$1.228$ vs.\ $1.326$--$1.362$; $+8.0\%$ to $+19.0\%$ wider). Against \textsc{PureDensity-}$\pi_0$, it wins on $11/14$ strictly bracketed pairs (excluding \textsc{SolarHourly} \textsc{GBDT} $0.336^*$; trailing on \textsc{CarParts} by $+3.4\%$, $+5.6\%$, and $+6.5\%$); against \textsc{TwoStage-Naive-Half}, it wins on $11/15$ (trailing on \textsc{M5} \textsc{GBDT} by $+0.3\%$, CI spanning zero, and on all three \textsc{USGSQuakes} backbones by $+12.7\%$ to $+19.4\%$). Overall, across all seven stratified methods on the unified dense grid, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} is strictly best in $6/15$ cells (\textsc{RainDaily} and simulated \textsc{SolarHourly}), \textsc{PureDensity-}$\pi_0$ leads \textsc{CarParts} ($3/15$), \textsc{Li2026-Opt-LogCQR} leads \textsc{M5} ($3/15$), and \textsc{TwoStage-Naive-Half} leads \textsc{USGSQuakes} ($3/15$).
+\end{itemize}
+
+\paragraph{Why odds weighting helps on some benchmarks and not others}
+This pattern directly reflects our synthetic trade-off map (Figure~\ref{fig:phase_transition}): the theoretical savings of odds weighting $p/(1-p)$ over unweighted density $f_+$ grow steeply with occurrence predictability (only $2.8\%$--$11.3\%$ for oracle $\mathrm{AUC} \in [0.60, 0.70]$ vs.\ $50.0\%$--$91.0\%$ for $\mathrm{AUC} \in [0.88, 0.98]$).
+On \textsc{CarParts}, sparse monthly demand yields the lowest classifier AUC ($0.736$ GBDT; Table~\ref{tab:datasets}), so multiplying $\hat{f}_+$ by noisy estimated odds $\hat{p}/(1-\hat{p})$ adds variance without compensating discrimination gain, allowing \textsc{PureDensity-}$\pi_0$ to win on all three backbones.
+By contrast, continuous \textsc{RainDaily} ($\mathrm{AUC}=0.879$) and simulated \textsc{SolarHourly} ($\mathrm{AUC}=0.996$) combine high occurrence predictability with unimodal density tails, yielding the largest gains over both \textsc{PureDensity-}$\pi_0$ and \textsc{Li2026-Opt-LogCQR}.
+On \textsc{SolarHourly}, importantly, these savings arise from \emph{odds-weighted zeroing of low-$\hat{p}$ hours} ($\mathrm{FAR}_{\mathrm{Zero}} = 0.06$--$0.07$ across the three backbones in Table~\ref{tab:matched90}), not from the $3.5\hat{\sigma}$ cap: at the matched $\alpha=0.24$ operating point only $5.1\%$ of positive events ($0.11\%$ of zero-days) hit the cap, and removing the cap completely (Table~\ref{tab:rev6_n5_n6}, bottom) still yields $W_{\mathrm{Zero}} = 0.046$ at $\mathrm{Cov}_+ = 0.900$ ($0.00\%$ infinite, $\mathrm{FAR}_{\mathrm{Zero}} = 0.068$; \textsc{RainDaily}: $5.438$ untruncated vs.\ $5.434$ capped).
+
+\paragraph{Equal-output envelope and one-sided control}
+Because our primary method outputs the convex envelope $[0, U]$ while Table~\ref{tab:matched90}'s baselines output \textsc{Set} $[L, U]$, Table~\ref{tab:env_equal} (\ref{app:rev3}) tests an equal-output $[0, U]$ control on \textsc{RainDaily} (all three backbones: \textsc{GBDT}, \textsc{DLinear}, \textsc{PatchTST}) and simulated daytime \textsc{SolarHourly} (\textsc{GBDT}) using a \emph{symmetric} dense grid up to $\alpha_{\mathrm{nom}} = 0.35$ so every single row ($32/32$) strictly brackets $\mathrm{Cov}_+ = 0.900$. Even against \textsc{-Env} and strictly one-sided \textsc{-1S} versions of every baseline, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} attains the lowest $W_{\mathrm{Zero}}$ across all $28/28$ pairwise comparisons: on \textsc{RainDaily}, $-5.7\%$ to $-41.0\%$ (\textsc{GBDT}: $5.434$ vs.\ $5.762$--$9.213$), $-7.3\%$ to $-47.5\%$ (\textsc{DLinear}: $5.443$ vs.\ $5.870$--$10.376$), and $-6.4\%$ to $-46.9\%$ (\textsc{PatchTST}: $5.482$ vs.\ $5.859$--$10.329$), with all $21/21$ paired 3-seed cluster and block 95\% CIs strictly excluding zero ($B=1{,}000$, br.\ frac.\ $1.000$; against the strongest $[0, U]$ competitor \textsc{PosOnly-$\pi_0$-LogCQR-1S}: $\Delta = -0.328\,[-0.518, -0.149]$ / block $[-0.442, -0.207]$ \textsc{GBDT}, $-0.427\,[-0.655, -0.218]$ / $[-0.530, -0.302]$ \textsc{DLinear}, and $-0.377\,[-0.612, -0.171]$ / $[-0.488, -0.266]$ \textsc{PatchTST}); on simulated daytime \textsc{SolarHourly}, $-73.8\%$ to $-98.5\%$ ($0.046$ at $\alpha^*=0.240$ vs.\ $0.174$ \textsc{TwoStage-Naive-Half-Env} at $\alpha^*=0.193$, $0.203$ \textsc{TwoStage-Naive-Half-1S} at $\alpha^*=0.164$, $0.207$ \textsc{Li2026-Opt-LogCQR-1S}, $0.218$ \textsc{-Env}, $0.339$ \textsc{PureDensity-$\pi_0$-Env}, $0.911$ \textsc{PosOnly-$\pi_0$-LogCQR-1S}, and $3.087$ \textsc{PosOnly-$\pi_0$-SplitCP-1S}). For completeness, in \textsc{Set} mode (Table~\ref{tab:rev6_n5_n6}, bottom), \textsc{NP-}$\pi_0$-\textsc{Set} still beats \textsc{PosOnly-$\pi_0$-LogCQR} on \textsc{RainDaily} ($5.894$ vs.\ $6.293$, $-6.3\%$) but trails two-stage \textsc{Set} baselines on \textsc{SolarHourly} ($0.721$ vs.\ $0.278$ / $0.339$), showing that \textsc{Env} prevents autumn-to-winter lower-tail misses while the \emph{relative} advantage over $[0, U]$ baselines comes from odds-weighted scoring.
+
+\paragraph{Discrete counts and \textsc{USGSQuakes} gating}
+Larger-count discrete \textsc{M5} and \textsc{USGSQuakes} sit in between ($\mathrm{AUC}=0.854$--$0.862$): odds weighting strongly outperforms \textsc{PureDensity-}$\pi_0$ ($-11.9\%$ to $-25.0\%$), yet two-stage \textsc{LogCQR} handles skewed integer upper tails more tightly inside the gate. On \textsc{USGSQuakes} (GBDT), \textsc{TwoStage-Naive-Half} edges \textsc{Li2026-Opt-LogCQR} at matched $\mathrm{Cov}_+ = 0.900$ ($1.141$ vs.\ $1.145$) because splitting $\mathrm{Cal}$ in two leads \textsc{Li2026-Opt} to select slightly looser Stage-1 gates: across seeds $\{42, 123, 2026\}$, it chooses $r^* = \{0.05, 0.02, 0.02\}$ on $[0, 0.3)$, $\{0.02, 0.05, 0.05\}$ on $[0.3, 0.6)$, and $\{0.02, 0.02, 0.02\}$ on $[0.6, 0.8)$ (3-seed means $0.030, 0.040, 0.020$, all drawn from the candidate grid of Section~\ref{sec:method}), where the discrete \textsc{LogCQR} conformal margin $q$ hits $0.000$ in $14/15$ seed--stratum pairs (vs.\ $q = 0.012$--$0.141$ for \textsc{Naive-Half} on $[0, 0.8)$). Consequently, per-stratum 3-seed mean $\mathrm{FAR}_{\mathrm{Zero}}$ at nominal $\alpha = 0.10$ ranges over $0.869$--$0.956$ for \textsc{Li2026-Opt} vs.\ $0.866$--$0.935$ for full-$\mathrm{Cal}$ \textsc{Naive-Half} ($\alpha_1 = 0.05$).
+
+Table~\ref{tab:paired_boot} verifies these patterns statistically on \textsc{GBDT} using the exact same \emph{dense} $\alpha$ grid ($B=1{,}000$ 3-seed paired resamples; primary Table~\ref{tab:paired_boot} CIs are reported on \textsc{GBDT}, while equal-output $[0, U]$ CIs on \textsc{RainDaily} in Table~\ref{tab:env_equal} cover all three backbones): under the cluster 95\% CI criterion across the $29$ strictly bracketed stratified comparisons (excluding \textsc{SolarHourly} \textsc{PureDensity-}$\pi_0$$^*$), $24$ strictly favor \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}, $2$ span zero (\textsc{M5} vs.\ \textsc{TwoStage-Naive-Half}: $+0.005\,[-0.030, +0.037]$; \textsc{USGSQuakes} vs.\ \textsc{TwoStage-Naive-Half}: $+0.222\,[-0.044, +0.291]$, br.\ frac.\ $0.990$, though block CI $[+0.189, +0.252]$ favors \textsc{Naive-Half}), and $3$ strictly favor the baseline (\textsc{CarParts} vs.\ \textsc{PureDensity-}$\pi_0$: $+0.084\,[+0.016, +0.157]$, block $[+0.010, +0.169]$; \textsc{M5} vs.\ \textsc{Li2026-Opt-LogCQR}: $+0.055\,[+0.031,\allowbreak +0.076]$; \textsc{USGSQuakes} vs.\ \textsc{Li2026-Opt-LogCQR}: $+0.217\,[+0.161,\allowbreak +0.309]$).
+For the asymmetric \textsc{USGSQuakes} vs.\ stratified \textsc{TwoStage-Naive-Half} distribution (Fig.~\ref{fig:usgs_hist}b, \ref{app:rev3}), all $10$ unbracketed resamples lie inside $[+0.176, +0.273]$, so the \emph{bracketed-only} CI is $[-0.048, +0.291]$ ($32/990$ negative draws), confirming the zero crossing reflects genuine cluster-level left-tail uncertainty rather than unbracketed draws.
+For the supplementary global-constraint check (GBDT only, Table~\ref{tab:global_ref}, \ref{app:rev3}), unstratified \textsc{NP-Hurdle-$W_0$-Env} yields lower point $W_{\mathrm{Zero}}$ than global \textsc{Li2026-Opt-LogCQR} on $5/5$ datasets ($4/5$ strictly significant under the dense-grid cluster 95\% CI; \textsc{USGSQuakes} cluster CI $[-0.081, +0.077]$ spans zero, block $[-0.050, -0.009]$), while trailing global \textsc{PosOnly-LogCQR} on \textsc{RainDaily} ($4.692$ vs.\ $4.407$; cluster $\Delta = +0.286\,[+0.161, +0.413]$) and sacrificing sparse-bin coverage (Table~\ref{tab:all_strata}).
+On \textsc{USGSQuakes}, the unstratified \textsc{TwoStage-Naive-Half} cluster CI is $[-0.447, -0.109]$ on the step-$0.005$ grid (Fig.~\ref{fig:usgs_hist}a; a coarser step-$0.01$ grid yields a wider $[-0.757, -0.097]$).
+
+\paragraph{Score design vs.\ fold splitting, $k_{\mathrm{exact}}$ cutoff, and native \textsc{GRU-NB}}
+Table~\ref{tab:m4_m7} (top, \ref{app:rev3}) shows that for \textsc{Li2026-Opt-LogCQR}: (i)~selected $r^* \in \{0.00, 0.02, 0.05\} < \alpha = 0.10$ in every bin (minimal gating); (ii)~fold-splitting cost is small (percentages computed from unrounded CSV values)---\textsc{XFit} changes $W_{\mathrm{Zero}}$ by $-1.4\%$, $+0.5\%$, $+1.3\%$, $+0.2\%$, and $+5.0\%$, and \textsc{FullCal} by $+0.9\%$, $+1.6\%$, $+0.1\%$, $-0.7\%$, and $-1.3\%$ (so differences vs.\ \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} stem primarily from \emph{score design}, i.e., odds-weighted density vs.\ positive-quantile \textsc{LogCQR}, rather than fold splitting); and (iii)~on \textsc{SolarHourly} \textsc{GBDT}, \textsc{Opt} beats \textsc{Naive-Half} at seed~42 ($0.274$ vs.\ $0.278$) but averages higher across 3 seeds ($0.339$ vs.\ $0.278$ on the dense grid) because $r^*=0.05$ shrinks $\alpha_2 \approx 0.053$, inflating $W_+$ to $29.35$.
+Testing whether the discrete PMF cutoff $k_{\mathrm{exact}}=12$ explains the \textsc{M5}/\textsc{USGSQuakes} gap (Table~\ref{tab:r3_grunb}, \ref{app:rev3}), varying $k_{\mathrm{exact}} \in \{6, 12, 24\}$ on \textsc{M5} ($1.773 / 1.767 / 1.752$) and $\{6, 12, 16\}$ on \textsc{USGSQuakes} ($1.361 / 1.375 / 1.367$) shifts $W_{\mathrm{Zero}}$ by $<1\%$, confirming that score family---not $k_{\mathrm{exact}}$---drives the trade-off.
+Moreover, wrapping a 3-seed native probabilistic deep model---PyTorch \textsc{GRU-NB} (autoregressive Negative Binomial likelihood, no separate hurdle head or $k_{\mathrm{exact}}$ cutoff; \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} and \textsc{Li2026-Opt-LogCQR} using exact truncated-NB positive quantiles; Table~\ref{tab:r3_grunb})---shows on \textsc{M5} ($\mathrm{AUC}=0.851$) that \textsc{Li2026-Opt-LogCQR} still leads ($1.729 \pm 0.043$ vs.\ $1.852 \pm 0.005$ \textsc{NP-}$\pi_0$-\textsc{Env}, $2.258$ \textsc{PureDensity-}$\pi_0$, $2.852$ \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP}), whereas on \textsc{USGSQuakes} ($\mathrm{AUC}=0.847$), \textsc{NP-}$\pi_0$-\textsc{Env} and \textsc{Li2026-Opt-LogCQR} are \emph{comparable} ($1.342 \pm 0.006$ vs.\ $1.366 \pm 0.183$; difference $0.024$ lies well within seed variability, though \textsc{NP} shows $\approx 30\times$ lower seed std).
+
+Table~\ref{tab:secondary} reports companion non-$W_{\mathrm{Zero}}$ metrics on \textsc{GBDT} (3-seed mean, unified dense grid), bolding strictly among the seven $\hat{\pi}_0$-stratified event-conditional methods (with global \textsc{NP-Hurdle-$W_0$-Env} and secondary \textsc{Set} placed below an inner rule as unbolded references).
+Because $s_{W_0}$ widens bands when $\hat{p}$ is high, $W_+$ exceeds \textsc{PureDensity-}$\pi_0$ on all five benchmarks.
+Among stratified methods, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} attains the lowest $W_{\mathrm{All}}$, $W_{\mathrm{Zero}}$, and Winkler on \textsc{RainDaily}, lowest Winkler on \textsc{CarParts} ($3.590$ vs.\ $3.591$ \textsc{PureDensity-}$\pi_0$, essentially tied), and lowest $\mathrm{NV}_{49}$ on \textsc{USGSQuakes}; \textsc{Li2026-Opt-LogCQR} wins $W_{\mathrm{All}}$, $W_{\mathrm{Zero}}$, and Winkler on \textsc{M5} (plus $W_{\mathrm{All}}$ on \textsc{USGSQuakes} and $\mathrm{NV}_{49}$ on \textsc{RainDaily}); \textsc{TwoStage-Naive-Half} wins $W_{\mathrm{Zero}}$ and Winkler on \textsc{USGSQuakes} (plus $\mathrm{FAR}_{\mathrm{Zero}}$ on all four non-solar benchmarks and Winkler on \textsc{SolarHourly}); \textsc{PureDensity-}$\pi_0$ wins $W_{\mathrm{All}}$ and $W_{\mathrm{Zero}}$ on \textsc{CarParts}; and \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} wins $\mathrm{NV}_{49}$ on \textsc{CarParts}, \textsc{M5}, and \textsc{SolarHourly}.
+On daytime \textsc{SolarHourly}, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} trails competitors on \emph{all five} non-$W_{\mathrm{Zero}}$ metrics ($W_{\mathrm{All}}=11.565$, $W_+=16.547$, $\mathrm{FAR}_{\mathrm{Zero}}=0.068$, Winkler $=14.705$, $\mathrm{NV}_{49}=11.323$ vs.\ $7.436$ \textsc{PosOnly-$\pi_0$-SplitCP}, $8.564$ \textsc{PosOnly-$\pi_0$-SplitCP} $W_+$, $0.022$ \textsc{Li2026-Opt-Abs}, $10.767$ \textsc{TwoStage-Naive-Half}, and $6.042$ \textsc{PosOnly-$\pi_0$-LogCQR}).
+At nominal $\alpha = 0.10$ without test-set interpolation (Table~\ref{tab:rev6_n5_n6}, top), the qualitative ranking is unchanged: \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} is narrower than \textsc{Li2026-Opt-LogCQR} on \textsc{CarParts} ($2.591$ vs.\ $2.760$), \textsc{RainDaily} ($5.468$ vs.\ $8.363$), and daytime \textsc{SolarHourly} ($0.284$ vs.\ $0.379$, at higher $\mathrm{Cov}_+ = 0.945$ vs.\ $0.922$), and wider on \textsc{M5} ($1.808$ vs.\ $1.722$) and \textsc{USGSQuakes} ($1.341$ vs.\ $1.149$). At this nominal deployment level ($\alpha = 0.10$), the \textsc{SolarHourly} gain over \textsc{Li2026-Opt-LogCQR} is $-25.1\%$ ($0.284$ vs.\ $0.379$; vs.\ \textsc{TwoStage-Naive-Half}: $-11.3\%$, $0.284$ vs.\ $0.320$, at higher $\mathrm{Cov}_+ = 0.945$ vs.\ $0.922$), not the matched-$\alpha=0.24$ figure of $-86.6\%$. Figure~\ref{fig:pareto} visualizes the full dense-grid Pareto frontiers (including \textsc{TwoStage-Naive-Half}).
+
+\input{tables/tab4_matched90.tex}
+\input{tables/tab9_paired_bootstrap.tex}
+\input{tables/tab_secondary_metrics.tex}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figs/fig2_phase2_pareto_matched.pdf}
+    \caption{Pareto frontiers ($\mathrm{Cov}_+$ vs.\ $W_{\mathrm{Zero}}$ and $\mathrm{FAR}_{\mathrm{Zero}}$, GBDT 3-seed mean, daytime-only slice for \textsc{SolarHourly (sim., day)}; lower-right is better) comparing primary stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} and global reference \textsc{NP-Hurdle-$W_0$-Env} against all six stratified event-conditional baselines (including \textsc{TwoStage-Naive-Half}) and marginal \textsc{SplitCP-1S} on the unified dense $\alpha$ grid. Vertical dotted lines mark $\mathrm{Cov}_+ = 0.900$. On \textsc{RainDaily}, non-monotonic spikes in \textsc{PosOnly-LogCQR} and \textsc{Li2026-Opt-LogCQR} near $\mathrm{Cov}_+ \approx 0.89$--$0.90$ arise from switching base quantile heads at $\alpha = 0.02$; Table~\ref{tab:matched90} selects the lowest-$W_{\mathrm{Zero}}$ adjacent-$\alpha$ crossing.}
+    \label{fig:pareto}
+\end{figure}
+
+\subsection{Diagnostic: Marginal Under-Coverage and Additive CQR Zero-Atom Mass}
+Table~\ref{tab:cqr_degen} quantifies Observation~\ref{obs:cqr-zero} on GBDT (seed~42, $\alpha=0.10$), reporting both $\Pb_{\mathrm{cal}}(V < 0)$ ($8.0\%$--$41.4\% < 90\%$) and $\Pb_{\mathrm{cal}}(V \le 0)$ ($95.1\%$--$96.9\% \ge 90\%$).
+Zero-valued calibration scores comprise $55.5\%$--$88.3\%$ of all observations: primarily $Y=0$ with $\hat{q}_{\mathrm{lo}}=0$, plus $1.7\%$ exact discrete hits $Y = \hat{q}_{\mathrm{hi}}$ on \textsc{USGSQuakes}.
+Although $\hat{q}_{\mathrm{lo}} > 0$ occurs on $2.7\%$ of \textsc{M5} and $17.7\%$ of \textsc{SolarHourly} calibration rows, $\Pb_{\mathrm{cal}}(V \le 0)$ still exceeds $0.90$ on every dataset, so additive CQR returns $\hat{Q}_{0.90} = 0.0000$ globally and in every $\hat{\pi}_0$ stratum.
+
+\input{tables/tab2_cqr_degen.tex}
+
+Table~\ref{tab:collapse_backbones} and Figure~\ref{fig:collapse} separate \emph{marginal-target} diagnostics (left block) from \emph{event-conditional-target} baselines (right block) in stratum $\hat{\pi}_0 \in [0.9, 1.0]$.
+As anticipated by Proposition~\ref{prop:bound}, marginal-target baselines yield low $\mathrm{Cov}_+$ in this sparse stratum (\textsc{SplitCP-1S}: $0.011$--$0.030$ on \textsc{USGSQuakes}, $0.105$--$0.207$ on \textsc{RainDaily}, $0.242$--$0.262$ on \textsc{M5}, $0.495$--$0.552$ on \textsc{CarParts}; \textsc{AgACI}: $0.053$--$0.405$ on the first three, $0.472$--$0.503$ on \textsc{CarParts}; \textsc{Mond.-LogCQR}: $0.082$--$0.685$).
+Once calibrated on positive events within each $\hat{\pi}_0$ bin, event-conditional methods stay near nominal $\mathrm{Cov}_+$ (Table~\ref{tab:collapse_backbones}, right block; full five-stratum breakdowns in Tables~\ref{tab:all_strata} and~\ref{tab:neural_strata}, \ref{app:strata}).
+Specifically, unstratified \textsc{NP-Hurdle-$W_0$-Env} trades coverage from sparse $[0.9,1.0]$ bins ($0.690$ on \textsc{M5}, $0.726$ on \textsc{USGSQuakes}, $0.836$ on \textsc{RainDaily}, $0.844$ on \textsc{CarParts}) to dense $[0,0.3)$ bins ($0.928$--$0.974$); static stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} holds $0.868$--$0.945$ across all five bins and all three backbones ($0.874$--$0.931$ on non-solar GBDT, Table~\ref{tab:all_strata}; $0.868$--$0.945$ on neural \textsc{DLinear}/\textsc{PatchTST}, Table~\ref{tab:neural_strata}), and online \textsc{NP-}$\pi_0$-\textsc{EC-ACI-Stab} holds $0.879$--$0.926$ on $[0.9, 1.0]$ in \textsc{Set} mode ($0.879$--$0.933$ across all bins in \textsc{Env} mode).
+Note that every stratum has $n_{\mathrm{cal},1} \ge 255$ and $n_{\mathrm{cal},2} \ge 235$ positive events (\textbf{zero} global-pool fallbacks triggered); the dips in 3-seed \textsc{Li2026-Opt-LogCQR} on \textsc{RainDaily} $[0.9,1.0]$ ($0.654\,[0.608,0.698]$ GBDT, single-seed $n_+=426$; $0.835$ DLinear, $0.847$ PatchTST; seasonal shift $\mathrm{Cal}_1=0.048 \to \mathrm{Cal}_2=0.032$) and \textsc{TwoStage-Naive-Half} on \textsc{CarParts} $[0,0.3)$ ($0.686\,[0.636,0.732]$, single-seed $n_+=355$; $\mathrm{Cal}_1=0.664 \to \mathrm{Cal}_2=0.616$) reflect genuine calibration-to-test shift impacting hard Stage-1 gating rather than implementation fallbacks.
+Likewise, primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} itself falls significantly below $0.90$ under single-seed Wilson 95\% CIs on \textsc{CarParts} $[0.3,0.6)$ ($0.874\,[0.860,0.887]$ GBDT, $0.870\,[0.855,0.883]$ DLinear/PatchTST, $n_+=2{,}205$), \textsc{RainDaily} $[0,0.3)$ ($0.879\,[0.873,0.885]$ DLinear, $0.876\,[0.870,0.882]$ PatchTST, $n_+=10{,}718$), and \textsc{M5} $[0,0.3)$ ($0.884\,[0.881,0.887]$ DLinear, $0.883\,[0.880,0.886]$ PatchTST, $n_+=42{,}780$; \textsc{CarParts} \textsc{DLinear} $[0,0.3)$: $0.868\,[0.828,0.899]$, $n_+=355$).
+Because same-stratum \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} ($0.871$--$0.885$ on \textsc{CarParts} $[0.3,0.6)$) and \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP} ($0.874$--$0.875$ on \textsc{RainDaily} $[0,0.3)$) dip identically, those two gaps stem from calibration-to-test temporal drift; on \textsc{M5} $[0,0.3)$, by contrast, \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP} and \textsc{LogCQR} remain at $0.898$--$0.902$ while only \textsc{Li2026-Opt-LogCQR} ($0.880/0.881$) dips alongside \textsc{NP-}$\pi_0$, suggesting higher drift sensitivity of density and two-stage scores in that dense bin. Online \textsc{EC-ACI-Stab (Env)} pulls all \textsc{CarParts}, \textsc{M5}, and \textsc{USGSQuakes} strata back to $0.893$--$0.933$ (Table~\ref{tab:all_strata}).
+Deterministic \textsc{TSB} \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP} achieves $0.852$--$0.915$ on $[0.9, 1.0]$.
+Thus, per-stratum positive-event conditioning restores bin-level coverage, while the Neyman--Pearson score drives the width efficiency reported above.
+
+\input{tables/tab3_collapse_backbones.tex}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figs/fig1_phase2_collapse_and_fix.pdf}
+    \caption{Diagnostic event-conditional coverage $\mathrm{Cov}_+$ across observable $\hat{\pi}_0$ strata (GBDT, 3-seed mean $\pm$ std, $\alpha = 0.10$). Marginal baselines follow the Proposition~\ref{prop:bound} lower bound, whereas event-conditional hurdle calibration tracks the $0.90$ target.}
+    \label{fig:collapse}
+\end{figure}
+
+\subsection{Efficiency Trade-Off Map Across Predictability, Sparsity, and Horizons}
+Figure~\ref{fig:phase_transition} plots our controlled synthetic sweep ($\pi_0 \in [0.30, 0.95]$, $\mathrm{AUC} \in [0.50, 0.98]$, using \emph{oracle} $(p, f_+)$ as an idealized upper bound on achievable savings; DGP in \ref{app:repro}) across three panels: $W_{\mathrm{Zero}}$ reduction versus matched \textsc{SplitCP-1S} (left), versus \textsc{PureDensity} $f_+$ (middle), and $\mathrm{FAR}_{\mathrm{Zero}}$ of the oracle two-stage gate (right).
+The middle panel confirms that savings over \textsc{PureDensity} depend almost solely on occurrence predictability ($0\%$ at $\mathrm{AUC}=0.50$, $2.8\%$ at $0.60$, $11.3\%$ at $0.70$, $27.3\%$ at $0.80$, $50.0\%$ at $0.88$, $73.8\%$ at $0.94$, and $91.0\%$ at $0.98$), while the left panel shows additional sparsity amplification relative to \textsc{SplitCP-1S}.
+Table~\ref{tab:horizon} (\ref{app:diag}) overlays real multi-horizon trajectories (static calibration, GBDT seed~42): as horizon $h$ grows, decaying AUC smoothly reduces savings on \textsc{M5} ($41.3\% \to 36.5\% \to 32.7\%$) and \textsc{RainDaily} ($33.7\% \to 16.4\% \to 12.9\%$), whereas persistent seismicity keeps \textsc{USGSQuakes} flat ($36.3\% \to 37.1\% \to 37.0\%$).
+On \textsc{SolarHourly} (all-hour slice), $h\in\{6,24\}$ hit the $3.5\hat{\sigma}$ cap identically for \textsc{NP-$W_0$-Set} and \textsc{PureDensity} ($0.0\%$ difference; see Section~\ref{sec:surprise} and Table~\ref{tab:diag_hole_sigma}).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figs/fig3_phase2_phase_transition.pdf}
+    \caption{Oracle synthetic efficiency trade-off map ($\alpha = 0.10$, matched $\mathrm{Cov}_+ = 0.900$) with empirical datasets and multi-horizon trajectories overlaid. Left: $W_{\mathrm{Zero}}$ reduction vs.\ matched \textsc{SplitCP-1S}. Middle: $W_{\mathrm{Zero}}$ reduction vs.\ \textsc{PureDensity} ($f_+$ only). Right: $\mathrm{FAR}_{\mathrm{Zero}}$ of the oracle two-stage gate.}
+    \label{fig:phase_transition}
+\end{figure}
+
+\subsection{Online Event-Clock Adaptation: Exact vs.\ Stabilized, DtACI, and Conformal PID}
+\label{sec:online}
+Table~\ref{tab:online_ec} tests Proposition~\ref{prop:ec-aci} directly across all five benchmarks and a controlled abrupt-shift panel ($+0.8$ log-mean and $+0.2$ log-std shift at $t=200$, synchronized $L=20$ zero streaks, consistent $B=500$, $\gamma=0.05$); \emph{all} online \textsc{Env} methods (\textsc{EC-ACI}, \textsc{EC-DtACI}, \textsc{EC-PID}, \textsc{EC-ACI-Event}) evaluate direct envelope feedback ($Y \le U_t$).
+Four findings stand out:
+\begin{enumerate}
+    \item \textbf{Exact vs.\ stabilized updates explain \textsc{SolarHourly-Set}.} On \textsc{CarParts}, \textsc{M5}, and \textsc{USGSQuakes}, \textsc{EC-ACI-Exact} and \textsc{EC-ACI-Stab} never trigger the lower boundary rule ($\text{ZeroThr\%} = 0.0\%$) and are identical ($0.900$--$0.910$). On \textsc{SolarHourly-Set} (autumn-to-winter extrapolation shift), \textsc{EC-ACI-Stab} hits the $\hat{Q}_{0.005}$ floor on $98.6\%$ of daytime steps and pins $\alpha_g = -0.050$, freezing $\mathrm{Cov}_+$ at $0.778$. Removing the floor and cap (\textsc{EC-ACI-Exact}) restores both event-weighted ($0.895$) and step-mean ($0.899$) coverage as predicted by Proposition~\ref{prop:ec-aci}, at the cost of issuing $(0,\infty)$ on $28.3\%$ of daytime zero-days (so daytime finite-only $W_{\mathrm{Zero}}$ rises to $212.81$, matching \texttt{invB-Exact} in Table~\ref{tab:m4_m7} identically). In \textsc{Env} mode, both exact ($0.918/0.910$) and stabilized ($0.911/0.908$) maintain valid coverage with $0.0\%$ infinite intervals and daytime $W_{\mathrm{Zero}} = 0.25$--$0.28$.
+    \item \textbf{Per-stratum $T_+$ and exploratory batch-scaled event-weighted updates explain \textsc{RainDaily} $[0.9, 1.0]$.} Table~\ref{tab:rain_tplus} (\ref{app:diag}) shows that \emph{active-step mean} $\mathrm{Cov}_+$ reaches $0.900$--$0.901$ across all five \textsc{RainDaily} strata for \textsc{EC-ACI-Exact} ($0.895$--$0.900$ for \textsc{Stab}) even when event-weighted $\mathrm{Cov}_+$ sits at $0.873$--$0.880$ ($n_+ = 426, T_+ = 243$, bound $0.086$). Unscaled per-event updates (\textsc{EC-ACI-Event-Exact} at fixed $\gamma=0.05$) oscillate wildly on multi-series batches ($W_{\mathrm{Zero}}=31.8$--$81.3$ on \textsc{CarParts}/\textsc{M5}; $88\%$--$91\%$ infinite on \textsc{SolarHourly}). As an \emph{exploratory} diagnostic, scaling the per-event step size by batch size (\texttt{invB} $= \gamma_0/|\mathcal{P}_t|$ and \texttt{invSqrtB} $= \gamma_0/\sqrt{|\mathcal{P}_t|}$, Table~\ref{tab:m4_m7}, \ref{app:rev3}) mitigates severe oscillation on non-solar series, but does \emph{not} resolve infinite-interval blow-up or event-weighting alignment: \texttt{invB} is algebraically identical to step-level \textsc{EC-ACI-Exact} (reproducing Table~\ref{tab:online_ec}'s daytime \textsc{SolarHourly} $W_{\mathrm{Zero}}$~(fin.) / \textsc{Inf\%} of $212.81$ / $28.3\%$ \textsc{Set} and $0.28$ / $0.0\%$ \textsc{Env} identically, and keeping \textsc{RainDaily} $[0.9,1.0]$ at $0.880$), while \texttt{invSqrtB-Exact} still emits $71.1\%$ daytime ($73.6\%$ all-hour) infinite intervals on \textsc{SolarHourly-Set} and $14.0\%$ daytime ($15.0\%$ all-hour) on \textsc{SolarHourly-Env}, reaches only $0.887$ on \textsc{RainDaily} $[0.9,1.0]$, and uses variable step sizes not directly covered by Proposition~\ref{prop:ec-aci}.
+    \item \textbf{Abrupt regime shift.} Under \textsc{SynthShift-B500}, \textsc{Static} drops from $0.907$ pre-shift to $0.428$ post-shift and \textsc{Cal-Clock ACI} achieves $0.458$ post-shift; \textsc{EC-ACI-Exact} ($0.900$ overall, $0.899$ post-shift, $W_{\mathrm{Zero}} = 3.40$), \textsc{EC-DtACI-Exact} ($0.899 / 0.898$, $W_{\mathrm{Zero}} = 3.38$), and \textsc{EC-PID-Exact} ($0.894 / 0.890$, $W_{\mathrm{Zero}} = 3.14$) all recover target coverage with $0.0\%$ infinite intervals, whereas \textsc{EC-ACI-Stab} lags at $0.835$ post-shift ($\text{ZeroThr\%} = 42.3\%$).
+    \item \textbf{Modern online baselines on the event clock.} \textsc{EC-PID-Exact} provides reasonable finite-width tracking on four of five benchmarks (e.g., \textsc{SolarHourly-Set}: $0.886 / 0.882$, $0.0\%$ infinite, $W_{\mathrm{Zero}} = 4.84$; Final $\alpha_g$ is ``---''), while diurnal batch-size variance under fixed PI gains leaves \textsc{SolarHourly-Env} step-mean coverage at $0.864$ (event-weighted $0.900$). \textsc{EC-DtACI-Exact} matches \textsc{EC-ACI-Exact} on the four non-solar \textsc{Set} benchmarks, but on \textsc{SolarHourly-Set} it incurs $23.2\%$ daytime infinite intervals ($0.882 / 0.887$, $W_{\mathrm{Zero}} = 62.45$, daytime $\text{ZeroThr\%} = 10.1\%$), and on \textsc{SolarHourly-Env} with direct envelope feedback it reaches $0.941 / 0.902$ \emph{at the cost of $12.7\%$ daytime infinite intervals} ($W_{\mathrm{Zero}} = 0.03$, daytime $\text{ZeroThr\%} = 28.6\%$, Final $\alpha_g = 0.026$).
+\end{enumerate}
+
+Table~\ref{tab:ablation_clock} (\ref{app:diag}) confirms insensitivity across $\gamma \in [0.005, 0.05]$ and $B \in [200, 1000]$ for \textsc{EC-ACI-Stab} on the four observational/reanalysis benchmarks, while Figure~\ref{fig:ablation} pairs the matched-$W_{\mathrm{Zero}}$ comparison of primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} versus \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} across all three learned backbones (left) with the $\gamma$ sensitivity trace (right).
+
+\input{tables/tab10_regime_shift.tex}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figs/fig4_phase2_model_agnostic_and_ablation.pdf}
+    \caption{Left: $W_{\mathrm{Zero}}$ reduction of primary stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} vs.\ \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} at matched $\mathrm{Cov}_+ = 0.900$ across \textsc{GBDT}, \textsc{DLinear}, and \textsc{PatchTST} (daytime-only simulated \textsc{SolarHourly}). Right: \textsc{EC-ACI-Stab} vs.\ \textsc{Calendar-Clock ACI (Stab)} sensitivity across step sizes $\gamma$ ($B=500$).}
+    \label{fig:ablation}
+\end{figure}
+
+\subsection{Surprise-Event Audit, Density Family, and Data Sensitivity}
+\label{sec:surprise}
+Table~\ref{tab:m2_surprise} (\ref{app:rev3}) audits low-$\hat{p}$ ``surprise'' positive events at \emph{matched} pooled $\mathrm{Cov}_+ \approx 0.900$ across all five methods (including unstratified \textsc{NP-Hurdle-$W_0$-Env}).
+Unstratified global pooling lowers bottom-decile ($D_1$) coverage sharply ($0.567$--$0.813$ non-solar; $0.018$ on \textsc{M5} $\text{gap} > 20$).
+By contrast, primary stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} keeps $D_1$ in $0.823$--$0.874$ on the four non-solar benchmarks---comparable to or higher than \textsc{Li2026-Opt-LogCQR} ($0.684$, $0.806$, $0.879$, $0.719$) and \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} ($0.803$, $0.832$, $0.870$, $0.818$)---and lifts \textsc{M5} $\text{gap} > 20$ to $0.542$ (vs.\ $0.353$ \textsc{Li2026-Opt-LogCQR}, $0.431$ \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR}).
+On high-AUC simulated daytime \textsc{SolarHourly}, however, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} drops to $D_1 = 0.329$ (while \textsc{Li2026-Opt-LogCQR} at matched $\alpha=0.11$, $\mathrm{Cov}_+=0.888$, gates off all bottom-decile positives: $D_1 = 0.000$), whereas \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} preserves $D_1 = 0.896$.
+Adding global positive-event $\hat{p}$-quintile Mondrian calibration (\textsc{NP-$\hat{p}$-Mondrian-Env}; not stacked with $\hat{\pi}_0$) restores $D_1$ to $0.848$--$0.931$ on the four non-solar datasets ($0.816$ on \textsc{SolarHourly}) at $+0.8\%$--$8.5\%$ $W_{\mathrm{Zero}}$ cost ($+5.9\%$ \textsc{CarParts}, $+0.8\%$ \textsc{M5}, $+5.3\%$ \textsc{USGSQuakes}, $+8.5\%$ \textsc{RainDaily}) and $10.4\times$ on simulated daytime \textsc{SolarHourly} ($0.436$ vs.\ $0.042$), where near-perfect $\mathrm{AUC}=0.996$ concentrates bottom-quintile positives at very low $\hat{p}$ so equalizing $D_1$ forces substantially wider thresholds.
+
+To keep the main text concise, supporting ablations and diagnostics are placed in \ref{app:diag}: Table~\ref{tab:density_ablation} compares heteroscedastic \textsc{LogNormal} against moment-matched \textsc{Gamma} on continuous datasets (on \textsc{RainDaily}, \textsc{LogNormal} gives lower $W_{\mathrm{Zero}}$, $4.588$ vs.\ $5.310$, and \textsc{Gamma} slightly lower $\mathrm{FAR}_{\mathrm{Zero}}$, $0.953$ vs.\ $1.000$; on \textsc{SolarHourly}, Gamma deviance diverges under wide dynamic range, saturating \textsc{Set} and \textsc{Env} identically at $\mathrm{Cov}_+ = 0.455$, $W_{\mathrm{Zero}} = 63.94$).
+Table~\ref{tab:diag_hole_sigma} documents discrete internal hole rates ($5.48\%$ on \textsc{CarParts}, $4.40\%$ on \textsc{M5}, $1.38\%$ on \textsc{USGSQuakes}; $0.00\%$ on continuous series and \textsc{Env} mode), zero-day gate coverage ($0.9889$--$0.9927$), and LogNormal positive-event PIT under-dispersion (mean/std $0.49/0.40$, $49.0\%$ outside $[0.05, 0.95]$, $\mathrm{CRPS}_+ = 1.83$, $\text{Out}3.5\hat{\sigma} = 21.62\%$ on \textsc{SolarHourly}; $0.51/0.39$, $42.3\%$ outside $[0.05, 0.95]$, $\mathrm{CRPS}_+ = 3.69$, $\text{Out}3.5\hat{\sigma} = 7.91\%$ on \textsc{RainDaily}), explaining why the $3.5\hat{\sigma}$ cap activates frequently for static \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} ($15.6\%$--$19.0\%$ of positive test events on \textsc{RainDaily}; $99.2\%$--$99.7\%$ on daytime \textsc{SolarHourly} at over-covering $\alpha=0.10$, dropping to $5.1\%$ at matched $\alpha=0.24$) as well as for \textsc{NP-Hurdle-$W_0$-Set}$^*$ and \textsc{PureDensity-}$\pi_0$$^*$ ($0.336^*$ in Table~\ref{tab:matched90}, and $0.0\%$ at $h \in \{6, 24\}$ in Table~\ref{tab:horizon}).
+Finally, Table~\ref{tab:robust_m7} checks sensitivity across four \textsc{RainDaily} dry-day thresholds ($<0.1$\,mm unmodified, $\pi_0 = 0.618$, through $<1.0$\,mm; shared canonical zero-mask helper verified by unit test): under matched $\hat{\pi}_0$-stratification (GBDT seed~42), \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} is narrower than \textsc{Li2026-Opt-LogCQR} across all four thresholds ($5.433/6.785/9.291/12.129$ vs.\ $8.569/9.234/12.035/13.916$; $-12.8\%$ to $-36.6\%$), and relative to \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} (single seed) it is clearly narrower at $<0.1$\,mm ($5.433$ vs.\ $6.219$, $-12.6\%$) and comparable at the other three thresholds (within $\pm 3\%$: $6.785$ vs.\ $6.860$, $9.291$ vs.\ $9.017$, and $12.129$ vs.\ $12.190$; global unstratified \textsc{NP-$W_0$-Env} is shown strictly as an italicized reference, $4.729$--$9.620$, not directly comparable to stratified baselines). On an unstratified random $1{,}500$-SKU \textsc{M5} sample, the ranking matches the main stratified \textsc{M5} result (\textsc{Li2026-Opt-LogCQR} $1.705$ vs.\ \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} $1.759$; global \textsc{NP-Hurdle-$W_0$-Env} $1.499$).
+
+\section{Limitations and Trade-offs}
+\label{sec:limits}
+We note six clear limitations to guide deployment and follow-up work:
+\begin{enumerate}
+    \item \textbf{Low-$\hat{p}$ surprise events and positioning.} By construction (Theorem~\ref{thm:np}(a)), $s_{W_0}$ minimizes $W_{\mathrm{Zero}}$ at a given $\mathrm{Cov}_+$ target by placing part of the $\alpha$ miscoverage budget on low-$\hat{p}$ positive events (Table~\ref{tab:m2_surprise}). On high-AUC \textsc{SolarHourly}, bottom-decile $D_1$ drops to $0.329$, and after long silence ($\text{gap}>20$ on \textsc{M5}) all methods under-cover ($0.353$--$0.552$ for stratified methods; $0.018$ under global pooling). Accordingly, \textsc{NP-Hurdle-CP} should be positioned as \emph{optimizing zero-state width at fixed $\mathrm{Cov}_+$}, not as protecting unpredictable shocks unless paired with $\hat{p}$-Mondrian calibration ($+0.8\%$--$8.5\%$ $W_{\mathrm{Zero}}$ on the four non-solar benchmarks; $10.4\times$ on simulated \textsc{SolarHourly}).
+    \item \textbf{When to use NP hurdle scoring vs.\ alternatives.} As Table~\ref{tab:m4_m7} shows, two-fold splitting in \textsc{Li2026-Opt-LogCQR} carries minimal cost ($\le 1.6\%$ except $+5.0\%$ \textsc{SolarHourly} \textsc{XFit}, unrounded), so comparative performance stems primarily from \emph{score design} (odds-weighted density vs.\ positive-quantile \textsc{LogCQR}) rather than avoiding splits. Empirically, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} is most beneficial when \emph{both} (a)~the positive part is continuous and reasonably captured by a unimodal density, and (b)~occurrence predictability is strong (roughly $\mathrm{AUC} \gtrsim 0.85$--$0.88$, where Figure~\ref{fig:phase_transition} predicts large odds-weighting gains). On low-AUC sparse discrete counts (\textsc{CarParts}, $\mathrm{AUC}=0.736$), prefer unweighted \textsc{PureDensity-}$\pi_0$; on larger-count skewed discrete series (\textsc{M5}, \textsc{USGSQuakes}; $k_{\mathrm{exact}}$ ablation rules out the cutoff at $12$), two-stage \textsc{LogCQR} baselines (\textsc{Li2026-Opt-LogCQR} on \textsc{M5}, \textsc{TwoStage-Naive-Half} on \textsc{USGSQuakes} under the dense grid) are narrower (on \textsc{USGSQuakes}, significant under cluster and block bootstraps vs.\ \textsc{Li2026-Opt-LogCQR}, and under block bootstrap vs.\ \textsc{TwoStage-Naive-Half}, whose cluster CI $[-0.044, +0.291]$ spans zero; under 3-seed \textsc{GRU-NB} on \textsc{USGSQuakes}, \textsc{NP-}$\pi_0$ and \textsc{Li2026-Opt-LogCQR} are comparable within seed variance: $1.342 \pm 0.006$ vs.\ $1.366 \pm 0.183$). Both frameworks expose tuning choices (ours: $\tau_0=0.99$, $3.5\hat{\sigma}$ cap, $k_{\mathrm{exact}}=12$, $\hat{\pi}_0$ bins, $B$, $\gamma$; \textsc{Li2026-Opt}: fold split and $r$ grid). On daytime \textsc{SolarHourly}, \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} trails competitors on all five non-$W_{\mathrm{Zero}}$ metrics (Table~\ref{tab:secondary}).
+    \item \textbf{Exact vs.\ stabilized online trade-off and base-density calibration.} Proposition~\ref{prop:ec-aci} holds strictly for fixed-step updates without the $\hat{Q}_{0.005}$ floor and $3.5\hat{\sigma}$ cap, bounding active-step mean coverage. Exploratory batch-scaled per-event updates (Table~\ref{tab:m4_m7}) do not solve every failure mode: \texttt{invB} is algebraically identical to step-level \textsc{EC-ACI} (leaving \textsc{RainDaily} $[0.9,1.0]$ at $0.880$ and \textsc{SolarHourly-Set} at $28.3\%$ daytime infinite, matching Table~\ref{tab:online_ec} identically), while \texttt{invSqrtB-Exact} still emits $71.1\%$ (\textsc{Set}) and $14.0\%$ (\textsc{Env}) daytime infinite intervals and lacks a fixed-step Proposition~\ref{prop:ec-aci} guarantee. Under severe shift and under-dispersed GBDT $\hat{\sigma}$ (PIT $\sigma \approx 0.39$--$0.40$), \textsc{EC-PID-Exact} or \textsc{Env} mode stays finite.
+    \item \textbf{Simulated PV benchmark and discrete holes.} \textsc{SolarHourly} is a simulated NREL 2006 dataset, so conclusions on physical PV plants warrant field validation. On discrete counts, \textsc{Set} mode can contain internal gaps ($1.4\%$--$5.5\%$), making \textsc{Env} mode preferable when contiguous intervals are operationally required.
+    \item \textbf{Model scope and conformal training.} Non-seasonal \textsc{TSB} lacks diurnal structure on hourly PV ($\mathrm{AUC}=0.691$; Table~\ref{tab:datasets}). While our 3-seed native PyTorch \textsc{GRU-NB} experiment validates end-to-end probabilistic count models against \textsc{Li2026-Opt-LogCQR} on \textsc{M5} and \textsc{USGSQuakes}, larger foundation time-series models and end-to-end conformal training \citep{stutz2022learning} optimizing $W_{\mathrm{Zero}}$ directly inside neural losses remain natural next steps.
+    \item \textbf{Oracle synthetic map and delayed multi-step updates.} Figure~\ref{fig:phase_transition} uses oracle $(p, f_+)$ and serves as an idealized reference rather than a finite-sample plug-in prediction. Extending event-clock ACI with delayed feedback for multi-step horizons ($h > 1$) and formal finite-sample plug-in efficiency bounds remain open problems.
+\end{enumerate}
+
+\section{Conclusion}
+Marginal conformal guarantees allow severe under-coverage on rare non-zero events in zero-inflated time series, while additive CQR correctly returns zero adjustment once marginal mass at $V \le 0$ exceeds $1-\alpha$.
+Calibrating a single odds-weighted Neyman--Pearson hurdle score directly on positive events provides a principled score-design mechanism targeting zero-state wasted width at a prescribed event-conditional coverage; our cross-fitting ablations show that differences relative to two-stage splitting stem primarily from \emph{score design} rather than avoiding fold splits.
+Under shared $\hat{\pi}_0$-stratification across five benchmarks and three learned backbones (plus 3-seed native PyTorch \textsc{GRU-NB} on \textsc{M5} and \textsc{USGSQuakes}), \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} holds per-stratum coverage in $0.868$--$0.945$ and characterizes clear applicability conditions: it attains the lowest wasted width on continuous high-AUC \textsc{RainDaily} and simulated daytime \textsc{SolarHourly} ($6/15$ dataset--backbone cells), brings no gain over unweighted \textsc{PureDensity-}$\pi_0$ on low-AUC sparse discrete \textsc{CarParts} ($0.736$), and trails two-stage \textsc{LogCQR} baselines on larger-count discrete \textsc{M5} and \textsc{USGSQuakes} (being comparable to \textsc{Li2026-Opt-LogCQR} within seed variance under 3-seed \textsc{GRU-NB} on \textsc{USGSQuakes}).
+Step-level event-clock \textsc{EC-ACI-Exact} preserves its active-step long-run bound under zero streaks (while exploratory batch-scaled per-event updates do not remove infinite-interval risk on shifted continuous data), and $\hat{p}$-Mondrian calibration provides an explicit lever when low-probability surprise events must also be protected.
+Future work will integrate $W_{\mathrm{Zero}}$-aware conformal training into foundation time-series architectures and extend event-clock control to delayed multi-step extremes.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Chunjie Yan:} Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Visualization, Writing -- original draft.
+\textbf{Jingjing Fan:} Supervision, Methodology, Validation, Writing -- review \& editing, Project administration.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+All five benchmarks are publicly accessible without authentication: \textbf{CarParts} and \textbf{SolarHourly} (simulated NREL 2006) via \url{https://huggingface.co/datasets/Monash-University/monash_tsf}, \textbf{M5} via \url{https://huggingface.co/datasets/kashif/M5}, \textbf{USGSQuakes} via \url{https://earthquake.usgs.gov/fdsnws/event/1/query}, and \textbf{RainDaily} via \url{https://archive-api.open-meteo.com/v1/archive}. Because live meteorological and seismic API endpoints can evolve over time, frozen downloaded snapshots of the live-API benchmarks (\texttt{rain\_daily.npz}, \texttt{quakes\_daily.npz}), the compact \textsc{CarParts} archive, preprocessing scripts, and SHA-256 checksums are available on GitHub (\url{https://github.com/chunjieyan/np-hurdle-cp-zero-inflated}), permanently archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25509234}; v1.0.0 release), and included in the supplementary reproducibility bundle submitted with this manuscript (the larger static public archives \textsc{M5} and \textsc{SolarHourly} are reproduced by the bundled fetch scripts).
+
+\section*{Code availability}
+Complete Python source code (data fetchers, forecasting models, conformal wrappers, automated zero-leakage unit tests, fair-baseline and bootstrap scripts, and figure/table generators) is publicly available on GitHub (\url{https://github.com/chunjieyan/np-hurdle-cp-zero-inflated}), permanently archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25509234}; v1.0.0 release), and included in the supplementary reproducibility bundle submitted with this manuscript.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work, the authors used a generative AI coding and editing assistant to help refactor experimental scripts, format LaTeX tables, and improve language clarity. After using this tool, the authors reviewed and verified all code, mathematical derivations, empirical results, references, and text, and take full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-num-names}
+{\footnotesize\bibliography{refs}}
+
+\vspace{4pt}
+\appendix
+\footnotesize
+\renewcommand{\arraystretch}{0.86}
+\section{Formal Proofs}
+\label{app:proofs}
+
+\subsection{Proof of Proposition~\ref{prop:bound}}
+By the law of total probability, $\alpha \ge \Pb(Y \notin C(X)) = \pi_0 \Pb(0 \notin C(X) \mid Y = 0) + (1-\pi_0)\Pb(Y \notin C(X) \mid Y > 0) \ge (1-\pi_0)\Pb(Y \notin C(X) \mid Y > 0)$. Dividing by $1-\pi_0 > 0$ yields~\eqref{eq:prop1}.
+For attainability: if $\pi_0 \ge 1-\alpha$, $C(X) \equiv \{0\}$ yields $\Pb(Y \in C(X)) = \pi_0 \ge 1-\alpha$ and $\mathrm{Cov}_+ = 0$. If $\pi_0 < 1-\alpha$, setting $C(X) = \{0\} \cup B(X)$ with (possibly randomized) $B(X) \subseteq \calY_+$ satisfying $\Pb(Y \in B(X) \mid Y > 0) = 1 - \frac{\alpha}{1-\pi_0}$ achieves equality. \hfill$\square$
+
+\subsection{Proof of Observation~\ref{obs:cqr-zero}}
+On any observation with $Y = 0$ and $\hat{q}_{\mathrm{lo}}(X) = 0 \le \hat{q}_{\mathrm{hi}}(X)$, $V = \max(0-0,\, 0-\hat{q}_{\mathrm{hi}}(X)) = 0$; on $Y = 0$ with $\hat{q}_{\mathrm{lo}}(X) > 0$, $V = \hat{q}_{\mathrm{lo}}(X) > 0$; on $Y = \hat{q}_{\mathrm{hi}}(X) \ge \hat{q}_{\mathrm{lo}}(X)$, $V = \max(\hat{q}_{\mathrm{lo}}(X) - \hat{q}_{\mathrm{hi}}(X),\, 0) = 0$.
+Whenever $\Pb_{\mathrm{cal}}(V < 0 \mid g) < 1-\alpha \le \Pb_{\mathrm{cal}}(V \le 0 \mid g)$, the empirical CDF crosses $1-\alpha$ at the atom $V=0$, yielding $\hat{Q}_{1-\alpha}(V \mid g) = 0$. \hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:np}}
+\paragraph{Part (a)}
+Let $\phi : \calX \times \calY_+ \to [0,1]$ be a randomized acceptance rule. Under~\eqref{eq:hurdle},
+\[
+\mathrm{Cov}_+(\phi) = \int \phi(x,y)\frac{p_X(x)p(x)}{\pi_+}f_+(y\mid x)\,d\mu_X\,d\nu \ge 1-\alpha,
+\]
+while $W_{\mathrm{Zero}}(\phi) = \int \phi(x,y)\frac{p_X(x)(1-p(x))}{\pi_0}\,d\mu_X\,d\nu$ and $W_{\mathrm{All}}(\phi) = \int \phi(x,y)p_X(x)\,d\mu_X\,d\nu$.
+By the Neyman--Pearson fundamental lemma, minimizing each cost thresholds the density-to-cost ratio (ignoring positive constants $\pi_+/\pi_0$ and $\pi_+$), yielding $s_{W_0}(x,y) = \frac{p(x)}{1-p(x)}f_+(y\mid x)$ and $s_{W_{\mathrm{all}}}(x,y) = p(x)f_+(y\mid x)$.
+For $\mathrm{FAR}_{\mathrm{Zero}}$, the binary cost $\frac{p_X(x)(1-p(x))}{\pi_0}\Ind\{C_+(x) \neq \emptyset\}$ does not increase when $C_+(x)$ expands once activated, so the unconstrained minimizer sets $C_+(x) = \calY_+$ iff $p(x)/(1-p(x)) \ge \tau'$, equivalently $p(x) \ge \tau^*$.
+
+\paragraph{Part (b)}
+Conditional on $\{Y_{\mathrm{test}} > 0\}$ and the training split, the positive scores $(S_i)_{i \in \calI_{\mathrm{cal}}^+} \cup \{S_{\mathrm{test}}\}$ are exchangeable.
+If $k = \lfloor(n_+ + 1)\alpha\rfloor = 0$, $\hat{\lambda} = 0$ and non-negativity of $S_{\mathrm{test}}$ gives coverage $1$.
+For $k \ge 1$, $\{S_{\mathrm{test}} < S_{(k)}^+\}$ implies that the ascending rank $R$ of $S_{\mathrm{test}}$ satisfies $R \le k$ (ties only reduce the strict event), so $\Pb(S_{\mathrm{test}} < \hat{\lambda} \mid Y_{\mathrm{test}} > 0) \le k/(n_+ + 1) \le \alpha$; without ties, $k/(n_+ + 1) > \alpha - 1/(n_+ + 1)$, yielding the upper bound. Restricting $\calI_{\mathrm{cal}}^+$ to $\{g(X_i) = b\}$ gives the stratified result \citep{vovk2012conditional}.
+
+\paragraph{Part (c)}
+Let $u = \ln y$, $u^* = \hat{\mu} - \hat{\sigma}^2$, and $\ell_{\max} = -\hat{\mu} + \tfrac{1}{2}\hat{\sigma}^2 - \ln(\hat{\sigma}\sqrt{2\pi})$. Completing the square gives $\ln \hat{f}_+(y \mid x) = -u - \ln(\hat{\sigma}\sqrt{2\pi}) - \frac{(u-\hat{\mu})^2}{2\hat{\sigma}^2} = \ell_{\max} - \frac{(u - u^*)^2}{2\hat{\sigma}^2}$.
+Thus $w(x)\hat{f}_+(y\mid x) \ge \hat{\lambda} \iff (u - u^*)^2 \le 2\hat{\sigma}^2(\ell_{\max} - \ln(\hat{\lambda}/w(x)))$, yielding $\emptyset$ if negative and $[\exp(u^*-\Delta), \exp(u^*+\Delta)]$ otherwise.
+Under $Y \mapsto cY$ ($c>0$) with a scale-equivariant estimator ($\hat{\mu} \mapsto \hat{\mu} + \ln c$, $\hat{\sigma}, \hat{p}$ invariant), $\hat{f}_+(cy\mid x) = c^{-1}\hat{f}_+(y\mid x)$ scales all calibration scores and $\hat{\lambda}$ by $c^{-1}$; $\ell_{\max}$ and $\ln(\hat{\lambda}/w(x))$ both shift by $-\ln c$, leaving $\Delta$ invariant and shifting $u^* \mapsto u^* + \ln c$, so $C^{(cY)}(x) = c\,C^{(Y)}(x)$. \hfill$\square$
+
+\subsection{Proof of Proposition~\ref{prop:ec-aci}}
+Following Proposition~4.1 of \citet{gibbs2021adaptive}, we verify $\alpha^{(j)} \in [-\gamma(1-\alpha),\, 1+\gamma\alpha]$ by induction: $\alpha^{(1)} = \alpha$ lies inside the interval; if $\alpha^{(j)} \le 0$ (or $k_j \le 0$ with $\hat{\lambda}^{(j)}=0$), $\bar{e}_{t_j} = 0$ so $\alpha^{(j+1)} = \alpha^{(j)} + \gamma\alpha \in (\alpha^{(j)}, \gamma\alpha]$; if $\alpha^{(j)} \ge 1$, $\bar{e}_{t_j} = 1$ so $\alpha^{(j+1)} = \alpha^{(j)} - \gamma(1-\alpha) \in [1-\gamma(1-\alpha), \alpha^{(j)})$; if $\alpha^{(j)} \in (0,1)$, $\alpha - \bar{e}_{t_j} \in [\alpha-1, \alpha]$ keeps $\alpha^{(j+1)}$ inside the same range.
+Telescoping~\eqref{eq:ec-aci} over $j=1,\dots,T_+$ yields $|\frac{1}{T_+}\sum_j \bar{e}_{t_j} - \alpha| = |\alpha^{(T_++1)} - \alpha|/(\gamma T_+) \le (1+\gamma)/(\gamma T_+)$. \hfill$\square$
+
+\section{Implementation Details, Hyperparameters, and Data Sources}
+\label{app:repro}
+
+\begin{sloppypar}
+\paragraph{Dataset construction and causal feature windows}
+\begin{itemize}
+    \item \textbf{CarParts} ($2{,}674 \times 51$, monthly, discrete): Monash \texttt{car\_parts\_\allowbreak dataset\_\allowbreak without\_\allowbreak missing\_\allowbreak values.tsf}; lags $(1,2,3,6,12)$, windows $(3,12)$, \texttt{seq\_len}$=12$, no day-of-week harmonics.
+    \item \textbf{M5} ($1{,}500 \times 730$, daily, discrete): HuggingFace \texttt{kashif/M5}, stratified sample across all five $\pi_0$ bins (seed~42; plus unstratified random seed~123 check in Table~\ref{tab:robust_m7}), last $730$ days; lags $(1,2,3,7,14,28)$, windows $(7,28)$, \texttt{seq\_len}$=28$, weekly harmonics (\texttt{period}$=7$).
+    \item \textbf{USGSQuakes} ($168 \times 2{,}922$, daily, discrete): USGS FDSNWS API, global $M \ge 4.0$ events (2015-01-01 to 2022-12-31) binned into $10^\circ \times 10^\circ$ cells retaining $\ge 25$ active days in the first $70\%$; lags $(1,2,3,7,14,30)$, windows $(7,30)$, \texttt{seq\_len}$=28$, no day-of-week harmonics.
+    \item \textbf{RainDaily} ($150 \times 2{,}557$, daily, continuous mm/day): Open-Meteo ERA5 archive (\texttt{daily=\allowbreak precipitation\allowbreak\_sum}, UTC, 2016-01-01 to 2022-12-31, rounded to $0.1$\,mm); lags $(1,2,3,7,14,30)$, windows $(7,30)$, \texttt{seq\_len}$=28$, annual harmonics (\texttt{period}$=365$).
+    \item \textbf{SolarHourly} ($137 \times 4{,}392$, hourly, continuous MW, \emph{simulated}): Monash \texttt{solar\_10\_\allowbreak minutes\_dataset.zip} (NREL 2006 simulated PV integration study), hourly means, last $4{,}392$ hours ($183 \times 24$ exact days, daytime aligned at hours 05:00--18:00); lags $(1,2,3,6,12,24,48,168)$, windows $(6,24,168)$, \texttt{seq\_len}$=48$, diurnal harmonics (\texttt{period}$=24$, two Fourier pairs).
+\end{itemize}
+
+\paragraph{Forecaster hyperparameters}
+Learned models cap training rows at $180{,}000$ and use discrete cutoff $k_{\mathrm{exact}} = 12$.
+\textbf{TSB}: $\alpha_{\mathrm{tsb}}=\beta_{\mathrm{tsb}}=0.15$, Train prior imputation, 1D Platt \texttt{Logistic\allowbreak Regression(\allowbreak C=1.0, max\_iter=200)}.
+\textbf{GBDT} (\texttt{HistGradient\allowbreak Boosting*}): $\mathrm{lr}=0.05$; Poisson and occurrence heads \texttt{max\_iter}$=180$; LogNormal mean $150$; log-variance $100$ (\texttt{max\_leaf\_nodes}$=15$); quantile and PMF heads $140$.
+\textbf{DLinear-Hurdle}: moving-average kernel $7$ on $\log(1+y)$ plus binary indicator and causal expanding features; widths $64$ (trend/seas.), $32$ (indicator), $16$ (aux.), dropout $0.1$, shared $64$-unit GELU head.
+\textbf{PatchTST-tiny-Hurdle}: patch length $8$ (\texttt{seq\_len}$\ge 24$) or $4$ (\textsc{CarParts}), stride $\lfloor\mathrm{patch\_len}/2\rfloor$, $d_{\mathrm{model}}=64$, $4$ heads, $2$ layers.
+Both neural networks train for $12$ epochs with \texttt{AdamW} ($\mathrm{lr}=2\times 10^{-3}$, weight decay $10^{-4}$), cosine schedule, batch size $512$, seeds $\{42, 123, 2026\}$.
+\end{sloppypar}
+
+\paragraph{Online algorithms and synthetic DGPs}
+\textbf{EC-DtACI-Exact} follows \citet{gibbs2024conformal} over six experts $\gamma \in \{0.005, \allowbreak 0.01, \allowbreak 0.02, \allowbreak 0.05, \allowbreak 0.10, \allowbreak 0.20\}$ with pinball loss on realized buffer rank, fixed-share mixing $\sigma = 1/200$, and learning rate $\eta = \sqrt{\ln 6 / \max(T_{\mathrm{te}}, 50)}$.
+\textbf{EC-ConformalPID-Exact} adapts \citet{angelopoulos2023pid} on $r = -\ln(\max(s, 10^{-300}))$ with rolling base quantile plus PI tracking ($K_P = 0.05 \cdot s_r$, $K_I = 0.02 \cdot s_r$, where $s_r = \max(\hat{Q}_{0.95}(r) - \hat{Q}_{0.05}(r), 0.5)$).
+\textbf{Gamma ablation} fits $\hat{\mu}(x)$ via \texttt{loss="gamma"} (\texttt{max\_iter=150}) and log-squared-residual variance (\texttt{max\_iter=100}) with 28-step vectorized bisection.
+\textbf{Oracle trade-off map} (Fig.~\ref{fig:phase_transition}): $n_{\mathrm{cal}}=n_{\mathrm{te}}=40{,}000$, $Z \sim \mathcal{N}(0,1)$, true $\Pb(Y>0\mid Z) = \sigma(b_0 + sZ)$ bisected to $(\pi_0, \mathrm{AUC})$, $Y\mid(Y>0,Z) \sim \mathrm{LogNormal}(1+0.25Z, 0.7^2)$.
+\textbf{SynthShift-B500}: $N=120$, $T_{\mathrm{cal}}=400$, $T_{\mathrm{te}}=600$, synchronized $20$-step zero streaks and $5$-step bursts ($p_{\mathrm{true}}=0.90$, noisy $\hat{p}\approx 0.85/0.02$), true law jumps from $\mathrm{LogNormal}(1.0, 0.5^2)$ to $\mathrm{LogNormal}(1.8, 0.7^2)$ at $t=200$ while the base forecaster stays fixed at $(1.0, 0.5)$.
+
+\section{Full Stratum-by-Stratum Coverage}
+\label{app:strata}
+\normalsize
+Table~\ref{tab:all_strata} complements Table~\ref{tab:collapse_backbones} by reporting GBDT $\mathrm{Cov}_+$ across all five observable $\hat{\pi}_0$ strata (with single-seed Wilson 95\% CIs for extreme-bin dips $<0.85$), while Table~\ref{tab:neural_strata} reports the corresponding 3-seed per-stratum $\mathrm{Cov}_+$ breakdown for neural backbones \textsc{DLinear} and \textsc{PatchTST} (substantiating the $0.868$--$0.945$ range). Additional diagnostics, ablations, and robustness checks (Appendices~D and~E: Tables~\ref{tab:horizon}--\ref{tab:env_equal} and Fig.~\ref{fig:usgs_hist}) are provided in the accompanying file \texttt{supplementary.pdf}.
+
+\input{tables/tab_s1_all_strata.tex}
+\input{tables/tab_s2_neural_strata.tex}
+
+\end{document}

@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Global (unstratified) supplementary check at matched global $\mathrm{Cov}_+ = 0.900$ on the unified dense $\alpha$ grid (GBDT only, 3-seed mean; $W_{\mathrm{Zero}}$, lower is better). Unlike Table~\ref{tab:matched90} (stratified constraint $\mathrm{Cov}_+ \mid b$), \emph{all} methods here pool globally without $\hat{\pi}_0$ bins. Right columns report 3-seed paired dense-grid bootstrap CIs ($B=1{,}000$) for global \textsc{NP-Hurdle-$W_0$-Env} minus global \textsc{Li2026-Opt-LogCQR} (negative favors \textsc{NP}). Global \textsc{NP-Hurdle-$W_0$-Env} has lower point $W_{\mathrm{Zero}}$ than global \textsc{Li2026-Opt-LogCQR} on all $5/5$ datasets ($4/5$ excluding zero under the cluster 95\% CI; \textsc{USGSQuakes} cluster CI $[-0.081, +0.077]$ spans zero while block CI $[-0.050, -0.009]$ excludes zero) and trails global \textsc{PosOnly-LogCQR} on \textsc{RainDaily} ($4.692$ vs.\ $4.407$; dense-grid cluster $\Delta = +0.286\,[+0.161, +0.413]$). $^{\dagger}$Daytime-only simulated PV. $^*$Did not bracket $0.900$.}
+\label{tab:global_ref}
+\footnotesize
+\fitwide{%
+\begin{tabular}{lccccccc}
+\toprule
+Dataset & PosOnly-SplitCP & PosOnly-LogCQR & Li2026-Opt-LogCQR & PureDensity ($f_+$) & NP-Hurdle-$W_0$-Env & Cluster $\Delta$ vs.\ Li-Opt [95\% CI] & Block 95\% CI \\
+\midrule
+CarParts & 3.198 & 2.705 & 2.495 & 2.410 & 2.215 & -0.280 [-0.376, -0.209] & [-0.363, -0.210] \\
+M5 & 4.070 & 1.991 & 1.646 & 2.783 & 1.538 & -0.108 [-0.165, -0.069] & [-0.137, -0.082] \\
+USGSQuakes & 2.178 & 1.874 & 0.989 & 1.547 & 0.956 & -0.033 [-0.081, +0.077] & [-0.050, -0.009] \\
+RainDaily & 11.527 & 4.407 & 7.153 & 7.192 & 4.692 & -2.461 [-3.125, -2.055] & [-2.726, -2.246] \\
+SolarHourly$^{\dagger}$ & 4.826 & 0.916 & 0.339 & 0.336$^*$ & 0.046 & -0.294 [-0.319, -0.269] & [-0.420, -0.172] \\
+\bottomrule
+\end{tabular}}
+\end{table}

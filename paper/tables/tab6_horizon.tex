@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+\centering
+\caption{Multi-horizon empirical efficiency trajectory (GBDT, seed~42, static calibration, matched $\mathrm{Cov}_+ = 0.900$, all-hour slice for \textsc{SolarHourly}). Note that this multi-horizon ablation compares against marginal \textsc{SplitCP-1S} and unstratified \textsc{PureDensity} (distinct from stratified \textsc{PureDensity-$\pi_0$} in Table~\ref{tab:matched90}); ``$\Delta$ vs.\ $f_+$ (Set)'' compares \textsc{NP-$W_0$-Set} against \textsc{PureDensity}, whereas ``$\Delta$ vs.\ SplitCP (Env)'' compares \textsc{NP-$W_0$-Env} against \textsc{SplitCP-1S}. For \textsc{SolarHourly} $h\in\{6,24\}$, both \textsc{Set} methods saturate the $3.5\hat{\sigma}$ cap identically ($0.0\%$).}
+\label{tab:horizon}
+\footnotesize
+\fitwide{%
+\begin{tabular}{lccccccc}
+\toprule
+Dataset & $h$ & ROC-AUC & SplitCP-1S & PureDensity & NP-$W_0$-Env & $\Delta$ vs.\ SplitCP (Env) & $\Delta$ vs.\ $f_+$ (Set) \\
+\midrule
+M5 & 1 & 0.854 & 2.619 & 2.804 & 1.536 & -41.3\% & -45.3\% \\
+M5 & 7 & 0.841 & 2.755 & 2.911 & 1.750 & -36.5\% & -40.3\% \\
+M5 & 14 & 0.832 & 2.836 & 3.008 & 1.910 & -32.7\% & -37.2\% \\
+RainDaily & 1 & 0.879 & 7.129 & 7.124 & 4.729 & -33.7\% & -27.0\% \\
+RainDaily & 3 & 0.836 & 8.223 & 9.149 & 6.871 & -16.4\% & -21.2\% \\
+RainDaily & 7 & 0.828 & 8.365 & 9.590 & 7.283 & -12.9\% & -20.0\% \\
+SolarHourly & 1 & 0.999 & 3.204 & 0.181 & 0.013 & -99.6\% & -17.4\% \\
+SolarHourly & 6 & 0.996 & 4.829 & 0.584 & 0.349 & -92.8\% & 0.0\% \\
+SolarHourly & 24 & 0.998 & 2.691 & 0.477 & 0.300 & -88.9\% & 0.0\% \\
+USGSQuakes & 1 & 0.862 & 1.505 & 1.581 & 0.959 & -36.3\% & -39.0\% \\
+USGSQuakes & 3 & 0.859 & 1.603 & 1.650 & 1.008 & -37.1\% & -38.8\% \\
+USGSQuakes & 7 & 0.857 & 1.662 & 1.770 & 1.047 & -37.0\% & -40.5\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

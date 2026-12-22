@@ -1,0 +1,63 @@
+\begin{table}[!htbp]
+\centering
+\caption{Primary efficiency comparison at matched $\mathrm{Cov}_+ = 0.900$ (3-seed mean) using the \emph{same dense $\alpha$ grid as Table~\ref{tab:paired_boot}} (step $0.005$ across $[0.02, 0.15]$ plus $0.005, 0.01, 0.015$ for baselines; step $0.01$ across $[0.02, 0.25]$ for \textsc{NP} methods) under the shared per-$\hat{\pi}_0$-bin constraint ($\mathrm{Cov}_+ \mid b$). Each cell reports $W_{\mathrm{Zero}}$ ($\mathrm{FAR}_{\mathrm{Zero}}$ in parentheses; lower is better). Bold marks the lowest strictly bracketed $W_{\mathrm{Zero}}$ among the seven \emph{stratified event-conditional methods} (marginal \textsc{SplitCP-1S} and unstratified global \textsc{NP-Hurdle-$W_0$-Env} are italicized as references). Overall best per cell across all $15$ dataset--backbone pairs: \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} $6/15$ (\textsc{RainDaily} and simulated daytime \textsc{SolarHourly}), \textsc{PureDensity-}$\pi_0$ $3/15$ (\textsc{CarParts}), \textsc{Li2026-Opt-LogCQR} $3/15$, \textsc{TwoStage-Naive-Half} 3/15. Pairwise vs.\ \textsc{Li2026-Opt-LogCQR}: $9/15$; vs.\ \textsc{PureDensity-}$\pi_0$: $11/14$ strictly bracketed; vs.\ \textsc{TwoStage-Naive-Half}: $11/15$. $^*$Sweep did not strictly bracket $0.900$. $^{\dagger}$Daytime-only slice (05:00--18:00), \emph{simulated} NREL 2006 PV.}
+\label{tab:matched90}
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\fitwide{%
+\begin{tabular}{llccc}
+\toprule
+Dataset & Method & GBDT: $W_{\mathrm{Zero}}$ ($\mathrm{FAR}_{\mathrm{Zero}}$) & DLinear: $W_{\mathrm{Zero}}$ ($\mathrm{FAR}_{\mathrm{Zero}}$) & PatchTST: $W_{\mathrm{Zero}}$ ($\mathrm{FAR}_{\mathrm{Zero}}$) \\
+\midrule
+\multirow{9}{*}{CarParts} & \textit{SplitCP-1S (marg.)} & 2.124$^*$ (0.95) & 2.105$^*$ (0.82) & 2.106$^*$ (0.83) \\
+ & PosOnly-$\pi_0$-SplitCP & 3.593 (1.00) & 3.785 (1.00) & 3.755 (1.00) \\
+ & PosOnly-$\pi_0$-LogCQR & 2.972 (1.00) & 3.208 (1.00) & 3.072 (1.00) \\
+ & Li2026-Opt-Abs & 3.121 (1.00) & 3.416 (0.99) & 3.364 (0.99) \\
+ & Li2026-Opt-LogCQR & 2.760 (0.90) & 3.327 (0.94) & 3.498 (0.94) \\
+ & TwoStage-Naive-Half & 3.499 (0.84) & 3.910 (0.92) & 4.230 (0.91) \\
+ & PureDensity-$\pi_0$ ($f_+$) & \textbf{2.473} (1.00) & \textbf{2.473} (1.00) & \textbf{2.422} (1.00) \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env (Primary)} & 2.557 (0.99) & 2.612 (1.00) & 2.579 (0.99) \\
+ & \textit{NP-Hurdle-$W_0$-Env (global ref.)} & 2.215 (1.00) & 2.092 (1.00) & 2.112 (1.00) \\
+\midrule
+\multirow{9}{*}{M5} & \textit{SplitCP-1S (marg.)} & 2.590 (0.99) & 2.663 (1.00) & 2.653 (1.00) \\
+ & PosOnly-$\pi_0$-SplitCP & 2.852 (1.00) & 2.870 (1.00) & 2.871 (1.00) \\
+ & PosOnly-$\pi_0$-LogCQR & 2.400 (1.00) & 2.525 (1.00) & 2.491 (1.00) \\
+ & Li2026-Opt-Abs & 2.737 (0.87) & 2.797 (0.86) & 2.828 (0.86) \\
+ & Li2026-Opt-LogCQR & \textbf{1.711} (0.78) & \textbf{1.801} (0.79) & \textbf{1.790} (0.81) \\
+ & TwoStage-Naive-Half & 1.761 (0.78) & 1.857 (0.78) & 1.891 (0.78) \\
+ & PureDensity-$\pi_0$ ($f_+$) & 2.353 (1.00) & 2.354 (1.00) & 2.373 (1.00) \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env (Primary)} & 1.766 (0.87) & 1.819 (0.86) & 1.814 (0.86) \\
+ & \textit{NP-Hurdle-$W_0$-Env (global ref.)} & 1.538 (0.73) & 1.519 (0.75) & 1.519 (0.75) \\
+\midrule
+\multirow{9}{*}{USGSQuakes} & \textit{SplitCP-1S (marg.)} & 1.500 (1.00) & 1.497 (0.97) & 1.494 (0.98) \\
+ & PosOnly-$\pi_0$-SplitCP & 2.069 (1.00) & 2.066 (1.00) & 2.065 (1.00) \\
+ & PosOnly-$\pi_0$-LogCQR & 1.686 (1.00) & 1.984 (1.00) & 2.029 (1.00) \\
+ & Li2026-Opt-Abs & 1.738 (0.95) & 1.818 (0.98) & 1.847 (0.98) \\
+ & Li2026-Opt-LogCQR & 1.145 (0.89) & 1.228 (0.91) & 1.205 (0.90) \\
+ & TwoStage-Naive-Half & \textbf{1.141} (0.87) & \textbf{1.177} (0.86) & \textbf{1.170} (0.86) \\
+ & PureDensity-$\pi_0$ ($f_+$) & 1.576 (1.00) & 1.505 (1.00) & 1.521 (1.00) \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env (Primary)} & 1.362 (1.00) & 1.326 (1.00) & 1.329 (1.00) \\
+ & \textit{NP-Hurdle-$W_0$-Env (global ref.)} & 0.956 (0.70) & 0.981 (0.72) & 0.954 (0.70) \\
+\midrule
+\multirow{9}{*}{RainDaily} & \textit{SplitCP-1S (marg.)} & 6.886 (0.98) & 7.721 (0.98) & 7.681 (0.98) \\
+ & PosOnly-$\pi_0$-SplitCP & 9.950 (1.00) & 10.398 (1.00) & 10.374 (1.00) \\
+ & PosOnly-$\pi_0$-LogCQR & 6.293 (1.00) & 5.838 (1.00) & 5.872 (1.00) \\
+ & Li2026-Opt-Abs & 9.278 (0.93) & 10.653 (0.77) & 11.037 (0.82) \\
+ & Li2026-Opt-LogCQR & 8.829 (0.77) & 8.597 (0.74) & 8.699 (0.75) \\
+ & TwoStage-Naive-Half & 8.759 (0.69) & 9.054 (0.70) & 9.211 (0.71) \\
+ & PureDensity-$\pi_0$ ($f_+$) & 7.097 (1.00) & 8.167 (1.00) & 8.134 (1.00) \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env (Primary)} & \textbf{5.434} (1.00) & \textbf{5.443} (1.00) & \textbf{5.482} (1.00) \\
+ & \textit{NP-Hurdle-$W_0$-Env (global ref.)} & 4.692 (1.00) & 4.101 (1.00) & 4.105 (1.00) \\
+\midrule
+\multirow{9}{*}{SolarHourly$^{\dagger}$} & \textit{SplitCP-1S (marg.)} & 3.273 (1.00) & 3.989 (1.00) & 3.833 (1.00) \\
+ & PosOnly-$\pi_0$-SplitCP & 4.826 (1.00) & 4.857 (1.00) & 4.875 (1.00) \\
+ & PosOnly-$\pi_0$-LogCQR & 0.916 (1.00) & 0.580 (1.00) & 0.999 (1.00) \\
+ & Li2026-Opt-Abs & 0.299 (0.02) & 0.079 (0.01) & 0.150 (0.01) \\
+ & Li2026-Opt-LogCQR & 0.339 (0.02) & 0.055 (0.01) & 0.081 (0.02) \\
+ & TwoStage-Naive-Half & 0.278 (0.03) & 0.075 (0.02) & 0.097 (0.02) \\
+ & PureDensity-$\pi_0$ ($f_+$) & 0.336$^*$ (1.00) & 1.482 (1.00) & 1.807 (1.00) \\
+ & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env (Primary)} & \textbf{0.046} (0.07) & \textbf{0.035} (0.07) & \textbf{0.039} (0.06) \\
+ & \textit{NP-Hurdle-$W_0$-Env (global ref.)} & 0.046 (0.07) & 0.035 (0.07) & 0.039 (0.06) \\
+\bottomrule
+\end{tabular}}
+\end{table}

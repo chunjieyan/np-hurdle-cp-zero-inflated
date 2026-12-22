@@ -1,0 +1,61 @@
+\begin{table}[!htbp]
+\centering
+\caption{Online event-clock comparison ($\alpha = 0.10$, $\gamma = 0.05$, consistent $B = 500$; GBDT seed~42). \textsc{Cal-Clock ACI} and \textsc{EC-ACI-Stab} use the $\hat{Q}_{0.005}$ floor and $3.5\hat{\sigma}$ cap; all \textsc{-Exact} variants use $\hat{\lambda}=0$ with no cap or clip (Proposition~\ref{prop:ec-aci}). \textsc{EC-DtACI-Exact} in \textsc{SolarHourly-Env} uses direct envelope feedback ($Y \le U_t$). ``Event $\mathrm{Cov}_+$'' and ``Step $\mathrm{Cov}_+$'' aggregate across all positive events / active steps (on \textsc{SolarHourly}, all $61{,}496$ positive test events occur in 05:00--18:00, matching daytime $\mathrm{Cov}_+$). For \textsc{SolarHourly}, ``$W_{\mathrm{Zero}}$ (fin.)'', ``Inf\%'', and ``ZeroThr\%'' are \emph{all} computed strictly on daytime hours (05:00--18:00; matching Table~\ref{tab:m4_m7}'s \texttt{invB-Exact} identically: $212.81$ / $28.3\%$ \textsc{Set}, $0.28$ / $0.0\%$ \textsc{Env}). ``ZeroThr\%'' reports how often the lower boundary rule activates ($\hat{\lambda}=0$ for Exact; $\hat{Q}_{0.005}$ floor for Stab). \textsc{EC-PID-Exact} tracks quantiles directly, so Final $\alpha_g$ is ``---''.}
+\label{tab:online_ec}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llccccccc}
+\toprule
+Setting & Method & Event $\mathrm{Cov}_+$ & Step $\mathrm{Cov}_+$ & Post $\mathrm{Cov}_+$ & $W_{\mathrm{Zero}}$ (fin.) & Inf\% & ZeroThr\% & Final $\alpha_g$ \\
+\midrule
+\multirow{6}{*}{CarParts-Set} & Static ($\gamma{=}0$) & 0.895 & 0.897 & --- & 2.30 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.895 & 0.892 & --- & 2.34 & 0.0\% & 0.0\% & 0.147 \\
+ & \textbf{EC-ACI-Exact} & 0.910 & 0.908 & --- & 2.52 & 0.0\% & 0.0\% & 0.105 \\
+ & EC-ACI-Stab & 0.910 & 0.908 & --- & 2.52 & 0.0\% & 0.0\% & 0.105 \\
+ & \textbf{EC-DtACI-Exact} & 0.910 & 0.908 & --- & 2.52 & 0.0\% & 0.0\% & 0.104 \\
+ & \textbf{EC-PID-Exact} & 0.911 & 0.909 & --- & 2.53 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{M5-Set} & Static ($\gamma{=}0$) & 0.899 & 0.905 & --- & 1.77 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.809 & 0.756 & --- & 1.12 & 0.0\% & 0.0\% & 0.301 \\
+ & \textbf{EC-ACI-Exact} & 0.901 & 0.900 & --- & 1.73 & 0.0\% & 0.0\% & 0.101 \\
+ & EC-ACI-Stab & 0.901 & 0.900 & --- & 1.73 & 0.0\% & 0.0\% & 0.101 \\
+ & \textbf{EC-DtACI-Exact} & 0.902 & 0.901 & --- & 1.73 & 0.0\% & 0.0\% & 0.101 \\
+ & \textbf{EC-PID-Exact} & 0.900 & 0.899 & --- & 1.72 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{USGSQuakes-Set} & Static ($\gamma{=}0$) & 0.895 & 0.893 & --- & 1.33 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.614 & 0.594 & --- & 0.28 & 0.0\% & 0.0\% & 0.488 \\
+ & \textbf{EC-ACI-Exact} & 0.901 & 0.900 & --- & 1.35 & 0.0\% & 0.0\% & 0.108 \\
+ & EC-ACI-Stab & 0.901 & 0.900 & --- & 1.35 & 0.0\% & 0.0\% & 0.108 \\
+ & \textbf{EC-DtACI-Exact} & 0.902 & 0.900 & --- & 1.33 & 0.0\% & 0.0\% & 0.108 \\
+ & \textbf{EC-PID-Exact} & 0.901 & 0.899 & --- & 1.31 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{RainDaily-Set} & Static ($\gamma{=}0$) & 0.889 & 0.897 & --- & 5.43 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.779 & 0.663 & --- & 2.38 & 0.0\% & 0.0\% & 0.436 \\
+ & \textbf{EC-ACI-Exact} & 0.898 & 0.901 & --- & 5.67 & 0.0\% & 0.0\% & 0.115 \\
+ & EC-ACI-Stab & 0.896 & 0.898 & --- & 5.61 & 0.0\% & 8.1\% & 0.080 \\
+ & \textbf{EC-DtACI-Exact} & 0.898 & 0.901 & --- & 5.50 & 0.0\% & 0.0\% & 0.109 \\
+ & \textbf{EC-PID-Exact} & 0.897 & 0.902 & --- & 5.43 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{SolarHourly-Set} & Static ($\gamma{=}0$) & 0.784 & 0.757 & --- & 0.29 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.749 & 0.729 & --- & 0.41 & 0.0\% & 10.1\% & -0.010 \\
+ & \textbf{EC-ACI-Exact} & 0.895 & 0.899 & --- & 212.81 & 28.3\% & 17.3\% & 0.066 \\
+ & EC-ACI-Stab & 0.778 & 0.752 & --- & 0.41 & 0.0\% & 98.6\% & -0.050 \\
+ & \textbf{EC-DtACI-Exact} & 0.882 & 0.887 & --- & 62.45 & 23.2\% & 10.1\% & 0.053 \\
+ & \textbf{EC-PID-Exact} & 0.886 & 0.882 & --- & 4.84 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{SolarHourly-Env} & Static ($\gamma{=}0$) & 0.956 & 0.957 & --- & 0.32 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.775 & 0.752 & --- & 0.03 & 0.0\% & 0.0\% & 0.540 \\
+ & \textbf{EC-ACI-Exact} & 0.918 & 0.910 & --- & 0.28 & 0.0\% & 0.0\% & 0.344 \\
+ & EC-ACI-Stab & 0.911 & 0.908 & --- & 0.25 & 0.0\% & 0.0\% & 0.309 \\
+ & \textbf{EC-DtACI-Exact} & 0.941 & 0.902 & --- & 0.03 & 12.7\% & 28.6\% & 0.026 \\
+ & \textbf{EC-PID-Exact} & 0.900 & 0.864 & --- & 0.03 & 0.0\% & 0.0\% & --- \\
+\midrule
+\multirow{6}{*}{SynthShift-B500} & Static ($\gamma{=}0$) & 0.588 & 0.588 & 0.428 & 0.11 & 0.0\% & 0.0\% & 0.100 \\
+ & Cal-Clock ACI (Stab) & 0.515 & 0.515 & 0.458 & 0.10 & 0.0\% & 0.0\% & 0.494 \\
+ & \textbf{EC-ACI-Exact} & 0.900 & 0.900 & 0.899 & 3.40 & 0.0\% & 0.0\% & 0.100 \\
+ & EC-ACI-Stab & 0.857 & 0.857 & 0.835 & 7.11 & 0.0\% & 42.3\% & -0.050 \\
+ & \textbf{EC-DtACI-Exact} & 0.899 & 0.899 & 0.898 & 3.38 & 0.0\% & 0.0\% & 0.098 \\
+ & \textbf{EC-PID-Exact} & 0.894 & 0.894 & 0.890 & 3.14 & 0.0\% & 0.0\% & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}

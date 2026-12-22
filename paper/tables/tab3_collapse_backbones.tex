@@ -1,0 +1,33 @@
+\begin{table}[!htbp]
+\centering
+\caption{Diagnostic $\mathrm{Cov}_+$ in the highest zero-rate stratum ($\hat{\pi}_0 \in [0.9, 1.0]$) at nominal $\alpha = 0.10$ (target $0.900$; 3-seed mean, TSB deterministic). Left: marginal-target baselines (low $\mathrm{Cov}_+$ expected from Proposition~\ref{prop:bound}). Right: $\hat{\pi}_0$-stratified event-conditional methods including \textsc{Li2026-Opt-LogCQR}, static primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}, and online \textsc{NP-}$\pi_0$-\textsc{EC-ACI-Stab (Set)} (Remark~\ref{rem:clip}). On \textsc{RainDaily} $[0.9,1.0]$, \textsc{Li2026-Opt-LogCQR} drops to $0.654$ (GBDT), $0.835$ (DLinear), and $0.847$ (PatchTST) due to seasonal shift affecting Stage-1 hard gating (zero fallbacks; Tables~\ref{tab:all_strata} and~\ref{tab:neural_strata}).}
+\label{tab:collapse_backbones}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llccc|ccccc}
+\toprule
+& & \multicolumn{3}{c|}{\textit{Marginal-target (diagnostic)}} & \multicolumn{5}{c}{\textit{Stratified event-conditional ($\mathrm{Cov}_+ \mid \hat{\pi}_0 \in [0.9,1.0]$)}} \\
+Dataset & Backbone & SplitCP-1S & AgACI & Mond.-LogCQR & PosOnly-SplitCP & PosOnly-LogCQR & Li2026-Opt-LogCQR & NP-$\pi_0$-Env & EC-ACI (Stab) \\
+\midrule
+\multirow{4}{*}{CarParts} & TSB & 0.543 & 0.503 & --- & 0.898 & --- & --- & --- & 0.922 \\
+ & GBDT & 0.495 & 0.472 & 0.685 & 0.883 & 0.924 & 0.934 & 0.931 & 0.913 \\
+ & DLinear & 0.552 & --- & 0.680 & 0.874 & 0.934 & 0.884 & 0.944 & 0.926 \\
+ & PatchTST & 0.550 & --- & 0.653 & 0.874 & 0.947 & 0.921 & 0.945 & 0.924 \\
+\midrule
+\multirow{4}{*}{M5} & TSB & 0.262 & 0.405 & --- & 0.852 & --- & --- & --- & 0.898 \\
+ & GBDT & 0.261 & 0.403 & 0.648 & 0.861 & 0.929 & 0.925 & 0.929 & 0.900 \\
+ & DLinear & 0.242 & --- & 0.615 & 0.855 & 0.932 & 0.914 & 0.927 & 0.901 \\
+ & PatchTST & 0.247 & --- & 0.593 & 0.855 & 0.933 & 0.907 & 0.927 & 0.901 \\
+\midrule
+\multirow{4}{*}{USGSQuakes} & TSB & 0.030 & 0.059 & --- & 0.902 & --- & --- & --- & 0.902 \\
+ & GBDT & 0.019 & 0.053 & 0.215 & 0.903 & 0.914 & 0.922 & 0.910 & 0.901 \\
+ & DLinear & 0.012 & --- & 0.082 & 0.908 & 0.913 & 0.905 & 0.911 & 0.901 \\
+ & PatchTST & 0.011 & --- & 0.101 & 0.905 & 0.913 & 0.907 & 0.910 & 0.900 \\
+\midrule
+\multirow{4}{*}{RainDaily} & TSB & 0.207 & 0.207 & --- & 0.915 & --- & --- & --- & 0.906 \\
+ & GBDT & 0.207 & 0.192 & 0.463 & 0.912 & 0.898 & 0.654 & 0.887 & 0.879 \\
+ & DLinear & 0.110 & --- & 0.426 & 0.913 & 0.912 & 0.835 & 0.908 & 0.885 \\
+ & PatchTST & 0.105 & --- & 0.400 & 0.912 & 0.903 & 0.847 & 0.905 & 0.889 \\
+\bottomrule
+\end{tabular}}
+\end{table}

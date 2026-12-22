@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Decomposition of additive CQR calibration scores at $\alpha = 0.10$ (GBDT, seed~42; Observation~\ref{obs:cqr-zero}). Because $\mathbb{P}_{\mathrm{cal}}(V < 0) < 0.90 \le \mathbb{P}_{\mathrm{cal}}(V \le 0)$ on every benchmark, additive CQR correctly returns $\hat{Q}_{0.90}=0$ globally and across all $\hat{\pi}_0$ strata for the marginal target, without reallocating adjustment to positive events.}
+\label{tab:cqr_degen}
+\footnotesize
+\fitwide{%
+\begin{tabular}{lcccccccl}
+\toprule
+Dataset & $\mathbb{P}(V{<}0)$ & $\mathbb{P}(V{=}0)$ & $Y{=}0, \hat{q}_{\mathrm{lo}}{=}0$ & $Y{=}\hat{q}_{\mathrm{hi}}$ & $\hat{q}_{\mathrm{lo}}{>}0$ & $\mathbb{P}(V{\le}0)$ & $\hat{Q}_{\mathrm{global}} (=q_b)$ & Zero-adj.\ $\alpha$ \\
+\midrule
+CarParts & 19.2\% & 75.9\% & 75.9\% & 0.0\% & 0.0\% & 95.1\% & 0.0000 & $\{0.02, 0.05, 0.1, 0.15\}$ \\
+M5 & 35.3\% & 59.8\% & 59.8\% & 0.0\% & 2.7\% & 95.2\% & 0.0000 & $\{0.02, 0.05, 0.1, 0.15\}$ \\
+USGSQuakes & 8.0\% & 88.3\% & 86.6\% & 1.7\% & 0.0\% & 96.3\% & 0.0000 & $\{0.05, 0.1, 0.15\}$ \\
+RainDaily & 32.5\% & 62.9\% & 62.9\% & 0.0\% & 0.0\% & 95.5\% & 0.0000 & $\{0.02, 0.05, 0.1, 0.15\}$ \\
+SolarHourly & 41.4\% & 55.5\% & 55.5\% & 0.0\% & 17.7\% & 96.9\% & 0.0000 & $\{0.02, 0.05, 0.1, 0.15\}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

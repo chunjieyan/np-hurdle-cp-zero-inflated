@@ -1,0 +1,5 @@
+- Marginal conformal coverage can hide severe misses on rare non-zero events
+- A Neyman-Pearson hurdle score is calibrated directly on positive events
+- Event-clock ACI updates only at positive events, keeping a long-run coverage bound
+- Zero-rate stratified calibration keeps per-stratum event coverage near 90%
+- Odds weighting helps most when occurrence AUC is high and positives are continuous

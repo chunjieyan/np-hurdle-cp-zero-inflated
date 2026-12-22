@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption{Deployment evaluation and untruncated static ablation (GBDT, 3-seed mean; $^{\dagger}$daytime-only simulated PV). Top: \emph{nominal $\alpha = 0.10$, no test-set interpolation} ($\mathrm{Cov}_+ / W_{\mathrm{Zero}}$; \textsc{NP-}$\pi_0$-\textsc{Env} reaches $\mathrm{Cov}_+ = 0.945$ on \textsc{SolarHourly} at $\alpha=0.10$, vs.\ $0.900$ at interpolated $\alpha=0.24$ in Table~\ref{tab:matched90}; \textsc{TwoStage-Naive-Half} under-covers on \textsc{CarParts} at nominal $\alpha$, $\mathrm{Cov}_+=0.868$, cf.\ Table~\ref{tab:all_strata}, so its $W_{\mathrm{Zero}}=2.642$ there is not directly comparable). Bottom: \emph{untruncated} static \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$} (omitting the $3.5\hat{\sigma}$ cap) alongside the $3.5\hat{\sigma}$-capped \textsc{Env} counterpart, separating nominal $\alpha=0.10$ and matched $\mathrm{Cov}_+=0.900$ ($\alpha^* \approx 0.10$ \textsc{RainDaily}, $0.24$ \textsc{SolarHourly}) $\mathrm{FAR}_{\mathrm{Zero}}$ and positive-event cap activation rates. Note that at the matched \textsc{SolarHourly} operating point ($\alpha=0.24$), only $5.1\%$ of positive events ($0.11\%$ of zero-days) hit the cap vs.\ $99.5\%$ at over-covering $\alpha=0.10$; \textsc{Set} mode attains $W_{\mathrm{Zero}} = 0.721$ on \textsc{SolarHourly} and $5.894$ on \textsc{RainDaily}.}
+\label{tab:rev6_n5_n6}
+\scriptsize
+\fitwide{%
+\begin{tabular}{lccccccc}
+\toprule
+\multicolumn{8}{c}{\textit{Top: Nominal $\alpha = 0.10$, no test-set interpolation ($\mathrm{Cov}_+ / W_{\mathrm{Zero}}$)}} \\
+Dataset & SplitCP-1S (marg.) & PosOnly-$\pi_0$-LogCQR & Li2026-Opt-LogCQR & Naive-Half & PureDensity-$\pi_0$ & \textbf{NP-$\pi_0$-Env} & \textit{NP-Env (glob.)} \\
+\midrule
+CarParts & 0.769 / 2.124 & 0.899 / 2.968 & 0.900 / 2.760 & 0.868 / 2.642 & 0.897 / 2.443 & 0.903 / 2.591 & 0.898 / 2.191 \\
+M5 & 0.749 / 1.543 & 0.905 / 2.443 & 0.904 / 1.722 & 0.896 / 1.727 & 0.896 / 2.309 & 0.905 / 1.808 & 0.902 / 1.552 \\
+USGSQuakes & 0.560 / 0.319 & 0.902 / 1.692 & 0.907 / 1.149 & 0.903 / 1.154 & 0.889 / 1.452 & 0.898 / 1.341 & 0.900 / 0.954 \\
+RainDaily & 0.755 / 2.468 & 0.883 / 5.657 & 0.887 / 8.363 & 0.902 / 8.870 & 0.889 / 6.773 & 0.901 / 5.468 & 0.898 / 4.621 \\
+SolarHourly$^{\dagger}$ & 0.732 / 1.502 & 0.922 / 0.940 & 0.922 / 0.379 & 0.922 / 0.320 & 0.781 / 0.336 & 0.945 / 0.284 & 0.945 / 0.284 \\
+\bottomrule
+\end{tabular}}
+\vspace{5pt}
+\fitwide{%
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{c}{\textit{Bottom: Untruncated static \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$} (no $3.5\hat{\sigma}$ cap) vs.\ capped \textsc{Env}}} \\
+Setting (Untruncated) & $\mathrm{Cov}_+$ ($\alpha{=}0.10$) & $W_{\mathrm{Zero}}$ (Inf\%) & $W_{\mathrm{Zero}}$ (at $0.900$) & $\mathrm{FAR}_{\mathrm{Zero}}$ ($\alpha{=}0.10$ / $0.900$) & Cap\% ($\alpha{=}0.10$ / $\alpha^*$) & Capped $\alpha{=}0.10$ ($\mathrm{Cov}_+ / W_{\mathrm{Zero}}$) \\
+\midrule
+RainDaily-Env & 0.903 & 5.564 (0.0\%) & 5.438 & 1.00 / 1.000 & 17.8\% / 17.8\% & 0.901 / 5.468 \\
+RainDaily-Set & 0.892 & 5.529 (0.0\%) & 5.894 & 1.00 / 1.000 & --- & --- \\
+SolarHourly$^{\dagger}$-Env & 0.976 & 0.321 (0.0\%) & 0.046 & 1.00 / 0.068 & 99.5\% / 5.1\% & 0.945 / 0.284 \\
+SolarHourly$^{\dagger}$-Set & 0.851 & 0.299 (0.0\%) & 0.721 & 1.00 / 1.000 & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}

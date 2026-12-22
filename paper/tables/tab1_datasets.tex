@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Summary of the five public zero-inflated time series benchmarks (four observational/reanalysis datasets and one simulated NREL PV benchmark). Test metrics are computed on the chronological split ($[75\%, 100\%]$) using the GBDT (seed~42) and TSB occurrence heads. $^\dagger$Daytime-only slice (hours 05:00--18:00). $^{\ddagger}$Open-Meteo ERA5 reanalysis grid rounded to $0.1$\,mm/day (dry-day threshold $<0.1$\,mm).}
+\label{tab:datasets}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llccrccrrr}
+\toprule
+Dataset & Domain (Type) & Support & Freq. & $N \times T$ & Test $\pi_0$ & Test $n_+$ & GBDT AUC & TSB AUC & PR-AUC \\
+\midrule
+CarParts & Auto Spare Parts (obs.) & Discrete & Monthly & 2,674 $\times$ 51 & 0.789 & 7,334 & 0.736 & 0.746 & 0.406 \\
+M5 & Retail, Walmart US (obs.) & Discrete & Daily & 1,500 $\times$ 730 & 0.591 & 112,394 & 0.854 & 0.840 & 0.813 \\
+USGSQuakes & Seismology, $M{\ge}4$ (obs.) & Discrete & Daily & 168 $\times$ 2,922 & 0.859 & 17,311 & 0.862 & 0.836 & 0.592 \\
+RainDaily & Precipitation, ERA5 (grid$^{\ddagger}$) & Continuous & Daily & 150 $\times$ 2,557 & 0.618 & 36,680 & 0.879 & 0.853 & 0.819 \\
+SolarHourly & Solar PV, NREL 2006 (sim.) & Continuous & Hourly & 137 $\times$ 4,392 & 0.591 (0.302$^\dagger$) & 61,496 & 0.999 (0.996$^\dagger$) & 0.691 & 0.998 \\
+\bottomrule
+\end{tabular}}
+\end{table}

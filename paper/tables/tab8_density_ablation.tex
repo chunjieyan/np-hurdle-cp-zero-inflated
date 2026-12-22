@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\caption{Continuous positive density family ablation (\textsc{LogNormal} vs.\ \textsc{Gamma}) under static \textsc{NP-Hurdle-$W_0$} (GBDT, seed~42, $\alpha = 0.10$, all-hour slice for \textsc{SolarHourly}). Because all $61{,}496$ positive test events on \textsc{SolarHourly} fall in 05:00--18:00, daytime $\mathrm{Cov}_+$ is identical to all-hour $\mathrm{Cov}_+$: daytime \textsc{LogNormal} \textsc{Set}/\textsc{Env} yield $\mathrm{Cov}_+ = 0.784/0.956$ and $W_{\mathrm{Zero}} = 0.288/0.321$ ($\mathrm{FAR}_{\mathrm{Zero}} = 1.000$); daytime \textsc{Gamma} yields $\mathrm{Cov}_+ = 0.455$, $W_{\mathrm{Zero}} = 10.336$ (all-hour $63.942$ because Gamma deviance diverges and saturates \textsc{Set} and \textsc{Env} identically).}
+\label{tab:density_ablation}
+\footnotesize
+\fitwide{%
+\begin{tabular}{llccccccc}
+\toprule
+Dataset & Density $f_+$ & Mode & $\mathrm{Cov}_{\mathrm{all}}$ & $\mathrm{Cov}_+$ & $W_{\mathrm{Zero}}$ & $\mathrm{FAR}_{\mathrm{Zero}}$ & Winkler & $\mathrm{NV}_{49}$ \\
+\midrule
+RainDaily & LogNormal & Set & 0.950 & 0.888 & 4.588 & 1.000 & 16.118 & 25.183 \\
+RainDaily & LogNormal & Env & 0.961 & 0.898 & 4.633 & 1.000 & 16.156 & 25.183 \\
+RainDaily & Gamma & Set & 0.949 & 0.884 & 5.310 & 0.953 & 16.179 & 25.176 \\
+RainDaily & Gamma & Env & 0.963 & 0.902 & 5.394 & 0.953 & 16.239 & 25.176 \\
+SolarHourly & LogNormal & Set & 0.906 & 0.784 & 0.086 & 0.299 & 6.205 & 4.365 \\
+SolarHourly & LogNormal & Env & 0.982 & 0.956 & 0.096 & 0.299 & 7.946 & 4.365 \\
+SolarHourly & Gamma & Set & 0.777 & 0.455 & 63.942 & 1.000 & 137.228 & 203.176 \\
+SolarHourly & Gamma & Env & 0.777 & 0.455 & 63.942 & 1.000 & 137.228 & 203.176 \\
+\bottomrule
+\end{tabular}}
+\end{table}

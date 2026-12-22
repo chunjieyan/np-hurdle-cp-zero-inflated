@@ -1,0 +1,68 @@
+\begin{table}[!htbp]
+\centering
+\caption[Full stratum-by-stratum coverage (neural backbones)]{\scriptsize Full stratum-by-stratum $\mathrm{Cov}_+$ for neural backbones (\textsc{DLinear} and \textsc{PatchTST}, 3-seed mean, $\alpha = 0.10$, target $0.900$), backing the $0.868$--$0.945$ per-stratum range reported for primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} (\textsc{CarParts} \textsc{DLinear} $[0,0.3)$: $0.868$; \textsc{CarParts} \textsc{PatchTST} $[0.9,1.0]$: $0.945$). Notice \textsc{Li2026-Opt-LogCQR} also dips in extreme strata under neural backbones (\textsc{CarParts} \textsc{DLinear} $[0,0.3)$: $0.645$; \textsc{RainDaily} $[0.9,1.0]$: $0.835$ / $0.847$). \textsc{SolarHourly} has a single stratum $[0.3,0.6)$. Using single-seed Wilson 95\% CIs, primary \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} falls below $0.90$ on \textsc{CarParts} $[0.3,0.6)$ ($0.870\,[0.855,0.883]$ for both \textsc{DLinear}/\textsc{PatchTST}; \textsc{PosOnly-LogCQR}: $0.871/0.875$), \textsc{RainDaily} $[0,0.3)$ ($0.879\,[0.873,0.885]$ / $0.876\,[0.870,0.882]$; \textsc{PosOnly-SplitCP}: $0.875/0.874$), and \textsc{M5} $[0,0.3)$ ($0.884\,[0.881,0.887]$ / $0.883\,[0.880,0.886]$). On \textsc{CarParts} $[0.3,0.6)$ and \textsc{RainDaily} $[0,0.3)$, \textsc{PosOnly} baselines dip identically (shared calibration-to-test shift); on \textsc{M5} $[0,0.3)$, \textsc{PosOnly-}$\pi_0$-\textsc{SplitCP}/\textsc{LogCQR} stay at $0.898$--$0.902$ while only \textsc{Li2026-Opt-LogCQR} ($0.880/0.881$) dips alongside \textsc{NP-}$\pi_0$, indicating stronger sensitivity to drift in this dense bin.\par}
+\label{tab:neural_strata}
+\scriptsize
+\setlength{\tabcolsep}{5.5pt}
+\setlength{\aboverulesep}{0.5pt}
+\setlength{\belowrulesep}{0.5pt}
+\setlength{\abovecaptionskip}{1pt}
+\setlength{\belowcaptionskip}{1pt}
+\renewcommand{\arraystretch}{0.66}
+\scalebox{0.85}{%
+\begin{tabular}{lllccccc}
+\toprule
+Dataset & Backbone & Method & $[0,0.3)$ & $[0.3,0.6)$ & $[0.6,0.8)$ & $[0.8,0.9)$ & $[0.9,1.0]$ \\
+\midrule
+\multirow{8}{*}{CarParts} & \multirow{4}{*}{DLinear} & PosOnly-$\pi_0$-SplitCP & 0.901 & 0.904 & 0.913 & 0.881 & 0.874 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.877 & 0.871 & 0.909 & 0.931 & 0.934 \\
+ &  & Li2026-Opt-LogCQR & 0.645 & 0.845 & 0.893 & 0.888 & 0.884 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.868 & 0.870 & 0.910 & 0.933 & 0.944 \\
+\cmidrule(lr){2-8}
+ & \multirow{4}{*}{PatchTST} & PosOnly-$\pi_0$-SplitCP & 0.897 & 0.906 & 0.911 & 0.882 & 0.874 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.879 & 0.875 & 0.914 & 0.927 & 0.947 \\
+ &  & Li2026-Opt-LogCQR & 0.805 & 0.846 & 0.906 & 0.879 & 0.921 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.875 & 0.870 & 0.922 & 0.938 & 0.945 \\
+\midrule
+\multirow{8}{*}{M5} & \multirow{4}{*}{DLinear} & PosOnly-$\pi_0$-SplitCP & 0.902 & 0.904 & 0.891 & 0.874 & 0.855 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.898 & 0.905 & 0.905 & 0.913 & 0.932 \\
+ &  & Li2026-Opt-LogCQR & 0.880 & 0.897 & 0.892 & 0.908 & 0.914 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.884 & 0.904 & 0.908 & 0.912 & 0.927 \\
+\cmidrule(lr){2-8}
+ & \multirow{4}{*}{PatchTST} & PosOnly-$\pi_0$-SplitCP & 0.902 & 0.904 & 0.890 & 0.876 & 0.855 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.900 & 0.904 & 0.907 & 0.915 & 0.933 \\
+ &  & Li2026-Opt-LogCQR & 0.881 & 0.899 & 0.897 & 0.906 & 0.907 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.883 & 0.904 & 0.910 & 0.914 & 0.927 \\
+\midrule
+\multirow{8}{*}{USGSQuakes} & \multirow{4}{*}{DLinear} & PosOnly-$\pi_0$-SplitCP & 0.887 & 0.873 & 0.889 & 0.896 & 0.908 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.909 & 0.883 & 0.893 & 0.892 & 0.913 \\
+ &  & Li2026-Opt-LogCQR & 0.882 & 0.892 & 0.902 & 0.880 & 0.905 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.905 & 0.894 & 0.897 & 0.889 & 0.911 \\
+\cmidrule(lr){2-8}
+ & \multirow{4}{*}{PatchTST} & PosOnly-$\pi_0$-SplitCP & 0.885 & 0.874 & 0.884 & 0.901 & 0.905 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.897 & 0.893 & 0.897 & 0.895 & 0.913 \\
+ &  & Li2026-Opt-LogCQR & 0.872 & 0.908 & 0.899 & 0.874 & 0.907 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.905 & 0.893 & 0.897 & 0.891 & 0.910 \\
+\midrule
+\multirow{8}{*}{RainDaily} & \multirow{4}{*}{DLinear} & PosOnly-$\pi_0$-SplitCP & 0.875 & 0.891 & 0.895 & 0.906 & 0.913 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.891 & 0.900 & 0.910 & 0.916 & 0.912 \\
+ &  & Li2026-Opt-LogCQR & 0.890 & 0.903 & 0.906 & 0.915 & 0.835 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.879 & 0.897 & 0.907 & 0.914 & 0.908 \\
+\cmidrule(lr){2-8}
+ & \multirow{4}{*}{PatchTST} & PosOnly-$\pi_0$-SplitCP & 0.874 & 0.891 & 0.894 & 0.907 & 0.912 \\
+ &  & PosOnly-$\pi_0$-LogCQR & 0.889 & 0.900 & 0.907 & 0.914 & 0.903 \\
+ &  & Li2026-Opt-LogCQR & 0.892 & 0.906 & 0.908 & 0.917 & 0.847 \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.876 & 0.897 & 0.904 & 0.911 & 0.905 \\
+\midrule
+\multirow{8}{*}{SolarHourly} & \multirow{4}{*}{DLinear} & PosOnly-$\pi_0$-SplitCP & --- & 0.894 & --- & --- & --- \\
+ &  & PosOnly-$\pi_0$-LogCQR & --- & 0.845 & --- & --- & --- \\
+ &  & Li2026-Opt-LogCQR & --- & 0.925 & --- & --- & --- \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & --- & 0.913 & --- & --- & --- \\
+\cmidrule(lr){2-8}
+ & \multirow{4}{*}{PatchTST} & PosOnly-$\pi_0$-SplitCP & --- & 0.895 & --- & --- & --- \\
+ &  & PosOnly-$\pi_0$-LogCQR & --- & 0.835 & --- & --- & --- \\
+ &  & Li2026-Opt-LogCQR & --- & 0.924 & --- & --- & --- \\
+ &  & \textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & --- & 0.911 & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}

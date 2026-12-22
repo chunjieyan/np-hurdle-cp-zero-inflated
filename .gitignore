@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# LaTeX build artifacts & logs
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.spl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Internal submission/draft files (excluded from public repo)
+paper/cover_letter.txt
+paper/author_bios.txt
+paper/response_to_reviewers.md
+paper_overleaf.zip
+reproducibility_bundle.zip
+PHASE2_THEORY.md
+pilot_protocol.md
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

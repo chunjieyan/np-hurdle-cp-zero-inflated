@@ -1,0 +1,56 @@
+[
+  {
+    "dataset": "CarParts",
+    "N": 2674,
+    "T": 51,
+    "t_tr_end": 25,
+    "t_cal_end": 38,
+    "T_te": 13,
+    "test_zero_rate": 0.7890224958287786,
+    "test_n_pos": 7334,
+    "gbdt_backend": "sklearn_hgb",
+    "occ_roc_auc": 0.7362,
+    "occ_pr_auc": 0.4061,
+    "elapsed_s": 23.38,
+    "quad_counts": {
+      "intermittent": 2246,
+      "lumpy": 400,
+      "smooth": 22,
+      "erratic": 6
+    },
+    "pi0_bin_counts": {
+      "[0,0.3)": 64,
+      "[0.3,0.6)": 528,
+      "[0.6,0.8)": 663,
+      "[0.8,0.9)": 775,
+      "[0.9,1.0]": 644
+    }
+  },
+  {
+    "dataset": "M5_n1500_d730",
+    "N": 1500,
+    "T": 730,
+    "t_tr_end": 365,
+    "t_cal_end": 547,
+    "T_te": 183,
+    "test_zero_rate": 0.5905500910746813,
+    "test_n_pos": 112394,
+    "gbdt_backend": "sklearn_hgb",
+    "occ_roc_auc": 0.8538,
+    "occ_pr_auc": 0.8132,
+    "elapsed_s": 159.77,
+    "quad_counts": {
+      "intermittent": 1106,
+      "lumpy": 174,
+      "smooth": 168,
+      "erratic": 52
+    },
+    "pi0_bin_counts": {
+      "[0,0.3)": 295,
+      "[0.3,0.6)": 308,
+      "[0.6,0.8)": 303,
+      "[0.8,0.9)": 321,
+      "[0.9,1.0]": 273
+    }
+  }
+]

@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\caption{Data sensitivity checks (GBDT, seed~42, matched $\mathrm{Cov}_+ = 0.900$). Left: \textsc{RainDaily} (ERA5) dry-day threshold sensitivity ($W_{\mathrm{Zero}}$); $<0.1$\,mm uses the unmodified dataset ($\pi_0=0.618$). Stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env} is compared directly against stratified \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} and \textsc{Li2026-Opt-LogCQR} (bold marks the lowest among the three stratified event-conditional methods; marginal \textsc{SplitCP-1S} and global unstratified \textsc{NP-$W_0$-Env} are italicized as non-competing references). Stratified \textsc{NP-}$\pi_0$ is narrower than \textsc{Li2026-Opt-LogCQR} at all four thresholds ($-12.8\%$ to $-36.6\%$); relative to \textsc{PosOnly-}$\pi_0$-\textsc{LogCQR} (single seed), it is clearly narrower at $<0.1$\,mm ($5.433$ vs.\ $6.219$, $-12.6\%$) and comparable at the other three thresholds (within $\pm 3\%$: $-1.1\%$, $+3.0\%$, and $-0.5\%$). Right: \textsc{M5} unstratified random $1{,}500$-SKU sample (seed~123), including \textsc{Li2026-Opt-LogCQR} ($1.705$ vs.\ $1.759$ stratified \textsc{NP-}$\pi_0$-\textsc{Hurdle-$W_0$-Env}, matching the main stratified \textsc{M5} pattern).}
+\label{tab:robust_m7}
+\footnotesize
+\fitwide{%
+\begin{tabular}{lcccccc}
+\toprule
+Threshold & Test $\pi_0$ & \textit{SplitCP-1S (marg.)} & PosOnly-$\pi_0$-LogCQR & Li2026-Opt-LogCQR & \textbf{NP-$\pi_0$-$W_0$-Env} & \textit{NP-$W_0$-Env (glob.)} \\
+\midrule
+<0.1\,mm & 0.618 & \textit{7.129} & 6.219 & 8.569 & \textbf{5.433} & \textit{4.729} \\
+<0.2\,mm & 0.653 & \textit{7.921} & 6.860 & 9.234 & \textbf{6.785} & \textit{5.643} \\
+<0.5\,mm & 0.713 & \textit{9.749} & \textbf{9.017} & 12.035 & 9.291 & \textit{7.640} \\
+<1.0\,mm & 0.763 & \textit{11.756} & 12.190 & 13.916 & \textbf{12.129} & \textit{9.620} \\
+\bottomrule
+\end{tabular}
+\quad
+\begin{tabular}{lccc}
+\toprule
+Method (M5 Random) & Test $\pi_0$ & $W_{\mathrm{Zero}}$ & $\mathrm{FAR}_{\mathrm{Zero}}$ \\
+\midrule
+SplitCP-1S (marg.) & 0.582 & 2.457 & 0.990 \\
+PosOnly-$\pi_0$-SplitCP & 0.582 & 2.822 & 1.000 \\
+PosOnly-$\pi_0$-LogCQR & 0.582 & 2.444 & 1.000 \\
+Li2026-Opt-LogCQR & 0.582 & 1.705 & 0.789 \\
+\textbf{NP-$\pi_0$-Hurdle-$W_0$-Env} & 0.582 & 1.759 & 0.873 \\
+\textit{NP-Hurdle-$W_0$-Env (global)} & 0.582 & 1.499 & 0.710 \\
+\bottomrule
+\end{tabular}}
+\end{table}
